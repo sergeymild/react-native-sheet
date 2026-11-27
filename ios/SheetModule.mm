@@ -42,7 +42,13 @@ RCT_EXPORT_MODULE(Sheet)
 }
 
 - (void)dismiss:(NSInteger)tag {
-  NSLog(@"😀 dismissModule %d", [[NSNumber alloc] initWithInt:tag].intValue);
+  if (SheetTreeLog.logsEnabled) {
+    NSLog(@"dismissModule %d", (int)tag);
+  }
+}
+
+- (void)setLogsEnabled:(BOOL)enabled {
+  SheetTreeLog.logsEnabled = enabled;
 }
 
 - (void)dismissAll {

@@ -11,6 +11,7 @@ export interface Spec extends TurboModule {
   };
 
   viewportSize(): { width: Double; height: Double };
+  setLogsEnabled(enabled: boolean): void;
   dismissAll(): void;
   dismissPresented(): void;
   /** Last native view-tree moves this library made — see SheetTreeLog. */

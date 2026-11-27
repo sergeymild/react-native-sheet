@@ -30,6 +30,10 @@ class SheetModule(reactContext: ReactApplicationContext) : NativeSheetSpec(react
     return entries
   }
 
+  override fun setLogsEnabled(enabled: Boolean) {
+    SheetTreeLog.logsEnabled = enabled
+  }
+
   override fun dismissAll() {
     reactApplicationContext.runOnUiQueueThread {
       reactApplicationContext.currentActivity?.let { AppFittedSheet.Companion.dismissAll(it as AppCompatActivity) }

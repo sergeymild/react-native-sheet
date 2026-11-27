@@ -1,6 +1,7 @@
 import React, { memo, useEffect, useState } from 'react';
 import { FittedSheet, type FittedSheetRef } from './index';
 import type { SheetProps } from './FittedSheet';
+import { sheetLog, sheetWarn } from './logger';
 
 type GlobalProps = {
   name: string;
@@ -10,20 +11,20 @@ type GlobalProps = {
 };
 
 export function presentGlobalFittedSheet(params: GlobalProps): void {
-  console.log('[presentGlobalFittedSheet] called', { name: params.name });
+  sheetLog('[presentGlobalFittedSheet] called', { name: params.name });
   presentGlobalSheet?.(params);
 }
 
 export function dismissGlobalFittedSheet(name: string): void {
-  console.log('[dismissGlobalFittedSheet] called', { name });
+  sheetLog('[dismissGlobalFittedSheet] called', { name });
   dismissGlobalSheet?.(name);
 }
 
 export function attachScrollViewToGlobalFittedSheet(name: string): boolean {
-  console.log('[attachScrollViewToGlobalFittedSheet] called', { name });
+  sheetLog('[attachScrollViewToGlobalFittedSheet] called', { name });
   const ref = sheetRefs.get(name);
   if (!ref) {
-    console.warn(
+    sheetWarn(
       `[attachScrollViewToGlobalFittedSheet] Sheet "${name}" not found`
     );
     return false;
@@ -48,7 +49,7 @@ let dismissGlobalSheet: (name: string) => void;
 const handleSheetRef = (name: string, ref: FittedSheetRef | null) => {
   if (ref) {
     const isNewSheet = !sheetRefs.has(name);
-    console.log('[GlobalSheetView.handleSheetRef] mounting', {
+    sheetLog('[GlobalSheetView.handleSheetRef] mounting', {
       name,
       isNewSheet,
       totalRefs: sheetRefs.size,
@@ -60,7 +61,7 @@ const handleSheetRef = (name: string, ref: FittedSheetRef | null) => {
   } else {
     const hadRef = sheetRefs.has(name);
     sheetRefs.delete(name);
-    console.log('[GlobalSheetView.handleSheetRef] unmounting', {
+    sheetLog('[GlobalSheetView.handleSheetRef] unmounting', {
       name,
       hadRef,
       totalRefs: sheetRefs.size,
@@ -69,7 +70,7 @@ const handleSheetRef = (name: string, ref: FittedSheetRef | null) => {
 };
 
 const handleSheetDismiss = (name: string) => {
-  console.log('[GlobalSheetView.handleSheetDismiss] start', {
+  sheetLog('[GlobalSheetView.handleSheetDismiss] start', {
     name,
     totalSheets: sheets.size,
     totalRefs: sheetRefs.size,
@@ -78,7 +79,7 @@ const handleSheetDismiss = (name: string) => {
   dataToRender?.onDismiss?.();
   sheets.delete(name);
   // Note: Don't delete from sheetRefs here - let React unmounting clean it up via handleSheetRef
-  console.log('[GlobalSheetView.handleSheetDismiss] after cleanup', {
+  sheetLog('[GlobalSheetView.handleSheetDismiss] after cleanup', {
     name,
     totalSheets: sheets.size,
     totalRefs: sheetRefs.size,
@@ -92,10 +93,10 @@ const GlobalSheetItem = memo<{
   defaultProps: SheetProps | undefined;
 }>(
   ({ name, defaultProps }) => {
-    console.log('[GlobalSheetItem] render', { name });
+    sheetLog('[GlobalSheetItem] render', { name });
     const dataToRender = sheets.get(name);
     if (!dataToRender) {
-      console.log('[GlobalSheetItem] no data, returning null', { name });
+      sheetLog('[GlobalSheetItem] no data, returning null', { name });
       return null;
     }
 
@@ -117,7 +118,7 @@ const GlobalSheetItem = memo<{
     const shouldSkip =
       prevProps.name === nextProps.name &&
       prevProps.defaultProps === nextProps.defaultProps;
-    console.log('[GlobalSheetItem] memo check', {
+    sheetLog('[GlobalSheetItem] memo check', {
       name: prevProps.name,
       shouldSkip,
       propsChanged: !shouldSkip,
@@ -128,7 +129,7 @@ const GlobalSheetItem = memo<{
 
 export const GlobalSheetView: React.FC<Props> = memo((props) => {
   const [tick, setTick] = useState(0);
-  console.log('[GlobalSheetView] render', {
+  sheetLog('[GlobalSheetView] render', {
     tick,
     totalSheets: sheets.size,
     totalRefs: sheetRefs.size,
@@ -136,20 +137,20 @@ export const GlobalSheetView: React.FC<Props> = memo((props) => {
   });
 
   useEffect(() => {
-    console.log('[GlobalSheetView] mounted - initializing global functions');
+    sheetLog('[GlobalSheetView] mounted - initializing global functions');
 
     forceUpdate = () => {
-      console.log('[GlobalSheetView.forceUpdate] triggering re-render');
+      sheetLog('[GlobalSheetView.forceUpdate] triggering re-render');
       setTick((t) => t + 1);
     };
 
     presentGlobalSheet = (params) => {
-      console.log('[GlobalSheetView.presentGlobalSheet]', {
+      sheetLog('[GlobalSheetView.presentGlobalSheet]', {
         name: params.name,
         beforeAdd: sheets.size,
       });
       sheets.set(params.name, params);
-      console.log('[GlobalSheetView.presentGlobalSheet] after add', {
+      sheetLog('[GlobalSheetView.presentGlobalSheet] after add', {
         name: params.name,
         afterAdd: sheets.size,
       });
@@ -157,13 +158,13 @@ export const GlobalSheetView: React.FC<Props> = memo((props) => {
     };
 
     dismissGlobalSheet = (name) => {
-      console.log('[GlobalSheetView.dismissGlobalSheet]', {
+      sheetLog('[GlobalSheetView.dismissGlobalSheet]', {
         name,
         beforeDelete: sheets.size,
       });
       sheets.delete(name);
       sheetRefs.delete(name); // Also clean up ref to prevent memory leak
-      console.log('[GlobalSheetView.dismissGlobalSheet] after delete', {
+      sheetLog('[GlobalSheetView.dismissGlobalSheet] after delete', {
         name,
         afterDelete: sheets.size,
       });
@@ -171,7 +172,7 @@ export const GlobalSheetView: React.FC<Props> = memo((props) => {
     };
 
     return () => {
-      console.log('[GlobalSheetView] unmounting - cleaning up', {
+      sheetLog('[GlobalSheetView] unmounting - cleaning up', {
         sheetsToClean: sheets.size,
         refsToClean: sheetRefs.size,
       });
@@ -181,27 +182,23 @@ export const GlobalSheetView: React.FC<Props> = memo((props) => {
 
       // Reset functions to no-op
       presentGlobalSheet = () => {
-        console.warn(
-          '[GlobalSheetView] presentGlobalSheet called after unmount!'
-        );
+        sheetWarn('[GlobalSheetView] presentGlobalSheet called after unmount!');
       };
       dismissGlobalSheet = () => {
-        console.warn(
-          '[GlobalSheetView] dismissGlobalSheet called after unmount!'
-        );
+        sheetWarn('[GlobalSheetView] dismissGlobalSheet called after unmount!');
       };
       forceUpdate = () => {};
 
-      console.log('[GlobalSheetView] cleanup complete');
+      sheetLog('[GlobalSheetView] cleanup complete');
     };
   }, []);
 
   if (sheets.size === 0) {
-    console.log('[GlobalSheetView] rendering null (no sheets)');
+    sheetLog('[GlobalSheetView] rendering null (no sheets)');
     return null;
   }
 
-  console.log('[GlobalSheetView] rendering sheets', Array.from(sheets.keys()));
+  sheetLog('[GlobalSheetView] rendering sheets', Array.from(sheets.keys()));
   return (
     <>
       {Array.from(sheets.keys()).map((name) => (

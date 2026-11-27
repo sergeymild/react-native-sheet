@@ -3,6 +3,7 @@ jest.mock('./src/NativeSheet', () => ({
   __esModule: true,
   default: {
     viewportSize: jest.fn(() => ({ width: 375, height: 812 })),
+    setLogsEnabled: jest.fn(),
     dismissAll: jest.fn(),
     dismissPresented: jest.fn(),
     getConstants: jest.fn(() => ({

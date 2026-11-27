@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 
 import She, { Commands } from './SheetViewNativeComponent';
+import { sheetLog } from './logger';
 import SheetModule from './NativeSheet';
 
 const _FittedSheet = She;
@@ -101,9 +102,8 @@ export class PrivateFittedSheet extends React.PureComponent<SheetProps, State> {
   }
 
   private log = (key: string, message: any | undefined = undefined) => {
-    //if (true) return;
-    if (message) console.log(`${this.uniqueId} - FittedSheet.${key}`, message);
-    else console.log(`${this.uniqueId} - FittedSheet.${key}`);
+    if (message) sheetLog(`${this.uniqueId} - FittedSheet.${key}`, message);
+    else sheetLog(`${this.uniqueId} - FittedSheet.${key}`);
   };
 
   show = (data?: any) => {

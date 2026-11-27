@@ -9,6 +9,7 @@ import {
   dismissFittedSheetsAll,
   dismissFittedPresented,
   attachScrollViewToFittedSheet,
+  setSheetLogsEnabled,
 } from '../index';
 
 describe('Named Sheets (Simplified)', () => {
@@ -275,6 +276,7 @@ describe('Named Sheets (Simplified)', () => {
 
   describe('Sheet Name Conflicts', () => {
     it('should warn when registering duplicate sheet names', () => {
+      setSheetLogsEnabled(true);
       const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
 
       render(
@@ -297,6 +299,7 @@ describe('Named Sheets (Simplified)', () => {
       );
 
       consoleSpy.mockRestore();
+      setSheetLogsEnabled(false);
     });
   });
 });

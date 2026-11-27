@@ -10,6 +10,7 @@ import {
 } from './PublicSheetView';
 import SheetModule from './NativeSheet';
 import { addSheetTreeListener, getSheetTreeLog } from './SheetTreeLog';
+import { setSheetLogsEnabled } from './logger';
 
 import type { ReactNode } from 'react';
 import { Fragment } from 'react';
@@ -23,8 +24,10 @@ import {
 export function SheetProvider(props: {
   children?: ReactNode;
   addGlobalSheetView?: boolean;
+  enableLogs?: boolean;
   globalSheetProps?: Omit<SheetProps, 'children' | 'onSheetDismiss'>;
 }) {
+  if (props.enableLogs !== undefined) setSheetLogsEnabled(props.enableLogs);
   return (
     <Fragment>
       {props.children}
@@ -52,5 +55,6 @@ export {
   attachScrollViewToGlobalFittedSheet,
   addSheetTreeListener,
   getSheetTreeLog,
+  setSheetLogsEnabled,
   type FittedSheetParams,
 };

@@ -29,6 +29,13 @@ object SheetTreeLog {
 
   private val entries = ArrayDeque<String>()
 
+  @Volatile
+  var logsEnabled = false
+
+  fun debug(message: String) {
+    if (logsEnabled) Log.d(TAG, message)
+  }
+
   fun log(context: Context?, op: String, details: String) {
     val entry = "$op $details"
 
@@ -37,7 +44,7 @@ object SheetTreeLog {
       entries.addLast(entry)
     }
 
-    Log.d(TAG, entry)
+    debug(entry)
     emit(context, entry)
   }
 
@@ -65,7 +72,7 @@ object SheetTreeLog {
     } catch (error: Throwable) {
       // A sheet can be torn down while the instance is going away; diagnostics
       // must never be the reason something crashes.
-      Log.d(TAG, "emit failed: ${error.message}")
+      debug("emit failed: ${error.message}")
     }
   }
 }

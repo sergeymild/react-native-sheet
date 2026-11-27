@@ -37,7 +37,7 @@ class Sheet2ViewManager(reactContext: ReactApplicationContext) : ViewGroupManage
   }
 
   override fun dismissSheet(view: Sheet2View) {
-    println("==========dismissSheet")
+    SheetTreeLog.debug("dismissSheet")
     view.dismiss()
   }
 
@@ -46,37 +46,37 @@ class Sheet2ViewManager(reactContext: ReactApplicationContext) : ViewGroupManage
   }
 
   override fun setDismissable(view: Sheet2View, value: Boolean) {
-    println("==========setDismissable $value")
+    SheetTreeLog.debug("setDismissable $value")
     view.dismissable = value
   }
 
   override fun setMaxWidth(view: Sheet2View, value: Double) {
-    println("==========setMaxWidth $value")
+    SheetTreeLog.debug("setMaxWidth $value")
     view.maxWidth = value.dpToPx()
   }
 
   override fun setMaxHeight(view: Sheet2View, value: Double) {
-    println("==========setMaxHeight $value")
+    SheetTreeLog.debug("setMaxHeight $value")
     view.mHostView.sheetMaxHeightSize = value.dpToPx()
   }
 
   override fun setMinHeight(view: Sheet2View, value: Double) {
-    println("==========setMinHeight $value")
+    SheetTreeLog.debug("setMinHeight $value")
     view.mHostView.sheetMinHeightSize = value.dpToPx()
   }
 
   override fun setTopLeftRightCornerRadius(view: Sheet2View, value: Double) {
-    println("==========setTopLeftRightCornerRadius $value")
+    SheetTreeLog.debug("setTopLeftRightCornerRadius $value")
     view.topLeftRightCornerRadius = value.dpToPx()
   }
 
   override fun setIsSystemUILight(view: Sheet2View, value: Boolean) {
-    println("==========setIsSystemUILight $value")
+    SheetTreeLog.debug("setIsSystemUILight $value")
     view.isSystemUILight = value
   }
 
   override fun setPassScrollViewReactTag(view: Sheet2View, value: String?) {
-    println("==========setPassScrollViewReactTag $value")
+    SheetTreeLog.debug("setPassScrollViewReactTag $value")
     value ?: return
     val v = BottomSheetBehavior.findView(view.mHostView) ?: return
     view.setNewNestedScrollView(v)
@@ -115,7 +115,7 @@ class Sheet2ViewManager(reactContext: ReactApplicationContext) : ViewGroupManage
   }
 
   override fun setCalculatedHeight(view: Sheet2View, value: Double) {
-    println("==========setCalculatedHeight $value")
+    SheetTreeLog.debug("setCalculatedHeight $value")
     view.mHostView.setVirtualHeight(value.dpToPx())
   }
 
@@ -134,7 +134,7 @@ class Sheet2ViewManager(reactContext: ReactApplicationContext) : ViewGroupManage
 
   override fun onAfterUpdateTransaction(view: Sheet2View) {
     super.onAfterUpdateTransaction(view)
-    println("==========onAfterUpdateTransaction")
+    SheetTreeLog.debug("onAfterUpdateTransaction")
     view.showOrUpdate()
   }
 

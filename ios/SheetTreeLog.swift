@@ -19,6 +19,7 @@ import os
   private static let capacity = 32
   private static let lock = NSLock()
   private static var entries: [String] = []
+  @objc public static var logsEnabled = false
   private static let osLog = OSLog(subsystem: "com.sheet2", category: "tree")
 
   @objc public static func log(_ op: String, details: String) {
@@ -31,7 +32,9 @@ import os
     }
     lock.unlock()
 
-    os_log("%{public}@", log: osLog, type: .debug, entry)
+    if logsEnabled {
+      os_log("%{public}@", log: osLog, type: .debug, entry)
+    }
   }
 
   @objc public static func snapshot() -> [String] {

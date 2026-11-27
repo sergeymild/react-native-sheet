@@ -6,6 +6,7 @@ import React, {
   useRef,
 } from 'react';
 import { PrivateFittedSheet, type SheetProps } from './FittedSheet';
+import { sheetWarn } from './logger';
 
 const handles: {
   [name: string]: React.RefObject<PrivateFittedSheet | null>;
@@ -52,7 +53,7 @@ export const PublicSheetView = memo(
     useEffect(() => {
       if (props.name) {
         if (handles[props.name])
-          console.warn(`Sheet with name ${props.name} exists`);
+          sheetWarn(`Sheet with name ${props.name} exists`);
         handles[props.name] = sheetRef;
       }
       return () => {

@@ -41,6 +41,18 @@ export default function App() {
 }
 ```
 
+#### Logs
+
+The library is silent by default. To print its logs, JS and native (iOS and Android), pass `enableLogs`:
+
+```tsx
+<SheetProvider enableLogs>
+  <YourApp />
+</SheetProvider>
+```
+
+If you don't mount `SheetProvider`, call `setSheetLogsEnabled(true)` (exported from `react-native-sheet`) instead. Warnings such as a duplicate sheet name are also printed only when logs are enabled. The same flag switches the native logs (logcat / unified log) on and off.
+
 ### Basic Example
 
 ```tsx
