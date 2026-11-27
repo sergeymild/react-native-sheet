@@ -55,8 +55,11 @@ public final class HostFittedSheet: UIView {
   }
 
   private var _alertWindow: UIWindow?
+  private weak var _previousKeyWindow: UIWindow?
   private func createVC() -> UIViewController {
-    if let scene = RCTKeyWindow()?.windowScene {
+    let previousKeyWindow = RCTKeyWindow()
+    _previousKeyWindow = previousKeyWindow
+    if let scene = previousKeyWindow?.windowScene {
       _alertWindow = UIWindow(windowScene: scene)
     } else {
       _alertWindow = UIWindow(frame: .init(origin: .zero, size: viewPort()))
@@ -68,6 +71,21 @@ public final class HostFittedSheet: UIView {
     _alertWindow?.isHidden = false
     _alertWindow?.makeKeyAndVisible()
     return controller
+  }
+  private func releaseWindow() {
+    guard let alertWindow = _alertWindow else { return }
+    _alertWindow = nil
+    let scene = alertWindow.windowScene
+    alertWindow.isHidden = true
+    alertWindow.windowScene = nil
+    alertWindow.rootViewController = nil
+    let previous = _previousKeyWindow
+    _previousKeyWindow = nil
+    if let previous, previous !== alertWindow, !previous.isHidden {
+      previous.makeKey()
+    } else {
+      scene?.windows.first { $0 !== alertWindow && $0.windowLevel == .normal }?.makeKey()
+    }
   }
   private var presentViewController: UIViewController?
 
@@ -494,6 +512,7 @@ public final class HostFittedSheet: UIView {
         }
         sheetVC.didDismiss = { [weak self] old, silent in
           guard let self else { return }
+          releaseWindow()
           onSheetDismiss?()
           if old.dismissAll == true {
             if stacked, let popped = presentedSheets.popLast() {
@@ -579,16 +598,7 @@ public final class HostFittedSheet: UIView {
       self.viewController.view.removeFromSuperview()
       self.viewController.removeFromParent()
 
-      // Clear window - make sure to resign key window status
-      if let alertWindow = self._alertWindow {
-        alertWindow.isHidden = true
-        alertWindow.windowScene = nil
-        alertWindow.rootViewController = nil
-        // Make sure main window becomes key again
-        if let mainWindow = RCTKeyWindow() {
-          mainWindow.makeKeyAndVisible()
-        }
-      }
+      self.releaseWindow()
 
       // Nil out all references
       self.presentViewController = nil
@@ -598,7 +608,6 @@ public final class HostFittedSheet: UIView {
       self.sheetMaxWidthSize = nil
       self._overlaySubview = nil
       self._reactSubview = nil
-      self._alertWindow = nil
     }
 
     if let modalVC = self._modalViewController, modalVC.isBeingDismissed != true && modalVC.isBeingPresented != true {
