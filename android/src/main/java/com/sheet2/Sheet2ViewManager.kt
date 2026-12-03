@@ -38,7 +38,7 @@ class Sheet2ViewManager(reactContext: ReactApplicationContext) : ViewGroupManage
 
   override fun dismissSheet(view: Sheet2View) {
     SheetTreeLog.debug("dismissSheet")
-    view.dismiss()
+    view.dismiss(animated = true)
   }
 
   override fun setUniqueId(view: Sheet2View, value: String?) {

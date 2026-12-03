@@ -383,7 +383,7 @@ open class AppFittedSheet(context: Context) :
     dismiss()
   }
 
-  fun dismiss() {
+  fun dismiss(animated: Boolean = false) {
     UiThreadUtil.assertOnUiThread()
     if (centeredDialog != null) {
       centeredDialog?.dismiss()
@@ -399,7 +399,8 @@ open class AppFittedSheet(context: Context) :
       inlinePresenter.dismiss()
       return
     }
-    this.sheet?.dismissAllowingStateLoss()
+    val sheet = this.sheet
+    if (animated) sheet?.hideAnimated() else sheet?.dismissAllowingStateLoss()
   }
 
   override fun addChildrenForAccessibility(outChildren: ArrayList<View?>?) {}

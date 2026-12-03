@@ -140,6 +140,15 @@ class FragmentModalBottomSheet() : BottomSheetDialogFragment() {
     (dialog as CustomBottomSheetDialog).collapse()
   }
 
+  fun hideAnimated() {
+    val sheetDialog = dialog as? CustomBottomSheetDialog
+    if (sheetDialog == null) {
+      dismissAllowingStateLoss()
+      return
+    }
+    sheetDialog.hideAnimated()
+  }
+
   fun expand() {
     (dialog as CustomBottomSheetDialog).expand()
   }

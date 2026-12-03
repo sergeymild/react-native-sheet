@@ -33,6 +33,11 @@ public class CustomBottomSheetDialog extends AppCompatDialog {
     behavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
   }
 
+  public void hideAnimated() {
+    behavior.setHideable(true);
+    behavior.setState(BottomSheetBehavior.STATE_HIDDEN);
+  }
+
   public void expand() {
     behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
   }
