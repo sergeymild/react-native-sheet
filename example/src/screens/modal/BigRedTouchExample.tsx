@@ -2,7 +2,7 @@ import { useCallback, useRef } from 'react';
 import { Dimensions, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 import { Button } from '../../components/button';
-import { FittedSheet, type FittedSheetRef } from 'react-native-sheet';
+import { FittedSheet, type FittedSheetRef } from 'react-native-sheet2';
 
 const SHEET_HEIGHT = Math.round(Dimensions.get('window').height * 0.8);
 

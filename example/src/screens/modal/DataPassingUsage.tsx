@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button } from '../../components/button';
-import { FittedSheet, type FittedSheetRef } from 'react-native-sheet';
+import { FittedSheet, type FittedSheetRef } from 'react-native-sheet2';
 
 export const DataPassingUsage: React.FC = () => {
   const basicSheetRef = useRef<FittedSheetRef>(null);

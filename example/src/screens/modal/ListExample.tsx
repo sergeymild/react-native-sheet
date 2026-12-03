@@ -2,7 +2,7 @@ import { useCallback, useRef } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '../../components/button';
 import { ContactList } from '../../components/contactList';
-import { FittedSheet, type FittedSheetRef } from 'react-native-sheet';
+import { FittedSheet, type FittedSheetRef } from 'react-native-sheet2';
 
 export const ListExample = () => {
   const bottomSheetRef = useRef<FittedSheetRef>(null);

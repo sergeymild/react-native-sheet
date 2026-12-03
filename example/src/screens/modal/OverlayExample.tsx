@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { Button } from '../../components/button';
-import { FittedSheet, type FittedSheetRef } from 'react-native-sheet';
+import { FittedSheet, type FittedSheetRef } from 'react-native-sheet2';
 
 /**
  * Demonstrates the `overlay` prop.

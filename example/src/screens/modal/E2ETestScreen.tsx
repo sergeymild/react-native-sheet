@@ -13,7 +13,7 @@ import {
   dismissGlobalFittedSheet,
   presentFittedSheet,
   dismissFittedSheet,
-} from 'react-native-sheet';
+} from 'react-native-sheet2';
 
 export default function E2ETestScreen() {
   const basicSheetRef = useRef<FittedSheetRef>(null);

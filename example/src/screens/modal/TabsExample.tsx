@@ -7,7 +7,7 @@ import React, {
 import { Dimensions, StyleSheet, View } from 'react-native';
 import { Button } from '../../components/button';
 import { ContactList } from '../../components/contactList';
-import { FittedSheet, type FittedSheetRef } from 'react-native-sheet';
+import { FittedSheet, type FittedSheetRef } from 'react-native-sheet2';
 
 import { SceneMap, TabView } from 'react-native-tab-view';
 

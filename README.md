@@ -19,7 +19,7 @@ A high-performance, native bottom sheet component for React Native with auto-siz
 
 ```sh
 //package.json
-"react-native-sheet":"sergeymild/react-native-sheet#7.0.0"
+"react-native-sheet2": "^7.12.5"
 yarn
 ```
 
@@ -30,7 +30,7 @@ yarn
 Wrap your app with `SheetProvider`:
 
 ```tsx
-import { SheetProvider } from 'react-native-sheet';
+import { SheetProvider } from 'react-native-sheet2';
 
 export default function App() {
   return (
@@ -56,7 +56,7 @@ If you don't mount `SheetProvider`, call `setSheetLogsEnabled(true)` (exported f
 ### Basic Example
 
 ```tsx
-import { FittedSheet, type FittedSheetRef } from 'react-native-sheet';
+import { FittedSheet, type FittedSheetRef } from 'react-native-sheet2';
 import { useRef } from 'react';
 import { View, Text, Button } from 'react-native';
 
@@ -91,7 +91,7 @@ import {
   FittedSheet,
   presentFittedSheet,
   dismissFittedSheet
-} from 'react-native-sheet';
+} from 'react-native-sheet2';
 
 export const NamedExample = () => {
   return (
@@ -123,7 +123,7 @@ For scenarios where you need to show a sheet without pre-declaring a `FittedShee
 import {
   presentGlobalFittedSheet,
   dismissGlobalFittedSheet
-} from 'react-native-sheet';
+} from 'react-native-sheet2';
 import { View, Text, Button } from 'react-native';
 
 export const GlobalSimpleUsage = () => {
@@ -172,7 +172,7 @@ export const GlobalSimpleUsage = () => {
 **Setup**: To enable the global sheet, add the `addGlobalSheetView` prop to `SheetProvider`:
 
 ```tsx
-import { SheetProvider } from 'react-native-sheet';
+import { SheetProvider } from 'react-native-sheet2';
 
 export default function App() {
   return (
@@ -212,7 +212,7 @@ You can present multiple global sheets simultaneously by using unique names:
 import {
   presentGlobalFittedSheet,
   dismissGlobalFittedSheet
-} from 'react-native-sheet';
+} from 'react-native-sheet2';
 
 // Present first sheet
 presentGlobalFittedSheet({
@@ -260,7 +260,7 @@ When your sheet content loads asynchronously and includes a ScrollView, you need
 import {
   presentGlobalFittedSheet,
   attachScrollViewToGlobalFittedSheet
-} from 'react-native-sheet';
+} from 'react-native-sheet2';
 import { useEffect, useState } from 'react';
 import { ScrollView, ActivityIndicator } from 'react-native';
 
@@ -397,7 +397,7 @@ For `FittedSheet` components with refs, you can pass data using the `show(data)`
 > **Note**: This pattern only works with `FittedSheet` components that have a ref. For Global Sheets, see the "Passing Data to Global Sheets" section above.
 
 ```tsx
-import { FittedSheet, type FittedSheetRef } from 'react-native-sheet';
+import { FittedSheet, type FittedSheetRef } from 'react-native-sheet2';
 import { useRef } from 'react';
 
 export const DataExample = () => {

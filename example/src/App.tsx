@@ -5,7 +5,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { SheetProvider } from 'react-native-sheet';
+import { SheetProvider } from 'react-native-sheet2';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer, useNavigation } from '@react-navigation/native';
 import { screens } from './screens';

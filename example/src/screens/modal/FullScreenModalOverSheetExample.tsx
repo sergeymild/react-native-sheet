@@ -6,7 +6,7 @@ import {
 } from '@react-navigation/native-stack';
 
 import { Button } from '../../components/button';
-import { FittedSheet, type FittedSheetRef } from 'react-native-sheet';
+import { FittedSheet, type FittedSheetRef } from 'react-native-sheet2';
 
 type ReproStackParams = {
   Home: undefined;

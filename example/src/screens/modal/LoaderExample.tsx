@@ -12,7 +12,7 @@ import {
   FittedSheet,
   type FittedSheetRef,
   presentGlobalFittedSheet,
-} from 'react-native-sheet';
+} from 'react-native-sheet2';
 import { ContactList } from '../../components/contactList';
 
 const Child = () => {

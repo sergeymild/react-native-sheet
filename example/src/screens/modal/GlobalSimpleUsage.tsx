@@ -11,7 +11,7 @@ import {
   dismissGlobalFittedSheet,
   presentGlobalFittedSheet,
   attachScrollViewToGlobalFittedSheet,
-} from 'react-native-sheet';
+} from 'react-native-sheet2';
 
 // Component with dynamic data and state
 const DynamicDataSheet: React.FC = () => {
