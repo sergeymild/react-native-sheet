@@ -2,7 +2,7 @@
 module.exports = {
   testRunner: {
     args: {
-      '$0': 'jest',
+      $0: 'jest',
       config: 'e2e/jest.config.js',
     },
     jest: {
@@ -12,26 +12,31 @@ module.exports = {
   apps: {
     'ios.debug': {
       type: 'ios.app',
-      binaryPath: 'example/ios/build/Build/Products/Debug-iphonesimulator/Sheet2Example.app',
-      build: 'cd example/ios && xcodebuild -workspace Sheet2Example.xcworkspace -scheme Sheet2Example -configuration Debug -sdk iphonesimulator -derivedDataPath ./build -quiet',
+      binaryPath:
+        'example/ios/build/Build/Products/Debug-iphonesimulator/Sheet2Example.app',
+      build:
+        'cd example/ios && xcodebuild -workspace Sheet2Example.xcworkspace -scheme Sheet2Example -configuration Debug -sdk iphonesimulator -derivedDataPath ./build -quiet',
     },
     'ios.release': {
       type: 'ios.app',
-      binaryPath: 'example/ios/build/Build/Products/Release-iphonesimulator/Sheet2Example.app',
-      build: 'cd example/ios && xcodebuild -workspace Sheet2Example.xcworkspace -scheme Sheet2Example -configuration Release -sdk iphonesimulator -derivedDataPath ./build -quiet',
+      binaryPath:
+        'example/ios/build/Build/Products/Release-iphonesimulator/Sheet2Example.app',
+      build:
+        'cd example/ios && xcodebuild -workspace Sheet2Example.xcworkspace -scheme Sheet2Example -configuration Release -sdk iphonesimulator -derivedDataPath ./build -quiet',
     },
     'android.debug': {
       type: 'android.apk',
       binaryPath: 'example/android/app/build/outputs/apk/debug/app-debug.apk',
-      build: 'cd example/android && ./gradlew assembleDebug assembleAndroidTest -DtestBuildType=debug',
-      reversePorts: [
-        8081,
-      ],
+      build:
+        'cd example/android && ./gradlew assembleDebug assembleAndroidTest -DtestBuildType=debug',
+      reversePorts: [8081],
     },
     'android.release': {
       type: 'android.apk',
-      binaryPath: 'example/android/app/build/outputs/apk/release/app-release.apk',
-      build: 'cd example/android && ./gradlew assembleRelease assembleAndroidTest -DtestBuildType=release',
+      binaryPath:
+        'example/android/app/build/outputs/apk/release/app-release.apk',
+      build:
+        'cd example/android && ./gradlew assembleRelease assembleAndroidTest -DtestBuildType=release',
     },
   },
   devices: {

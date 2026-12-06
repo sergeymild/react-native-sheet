@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '../../components/button';
@@ -6,7 +6,7 @@ import { FittedSheet } from 'react-native-sheet2';
 import {
   dismissFittedPresented,
   presentFittedSheet,
-} from '../../../../src/PublicSheetView';
+} from 'react-native-sheet2';
 
 export const DismissPresentedExample = () => {
   // callbacks

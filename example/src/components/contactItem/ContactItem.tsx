@@ -1,10 +1,10 @@
-import React, { memo, useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import {
   Text,
   StyleSheet,
   View,
-  TextStyle,
-  ViewStyle,
+  type TextStyle,
+  type ViewStyle,
   TouchableOpacity,
 } from 'react-native';
 

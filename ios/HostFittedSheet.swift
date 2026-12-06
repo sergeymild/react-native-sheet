@@ -518,6 +518,12 @@ public final class HostFittedSheet: UIView {
             if stacked, let popped = presentedSheets.popLast() {
               popped.dismissAll = true
               popped.dismiss(animated: false)
+              return
+            }
+            DispatchQueue.main.async {
+              guard let next = RCTPresentedViewController() as? SheetViewController else { return }
+              next.dismissAll = true
+              next.dismiss(animated: false)
             }
             return
           }

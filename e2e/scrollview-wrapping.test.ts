@@ -8,10 +8,11 @@ describe('ScrollView Wrapping E2E Tests', () => {
   beforeEach(async () => {
     await device.reloadReactNative();
     // Navigate to E2E Test screen
-    await waitFor(element(by.text('Modal/E2ETest')))
+    await waitFor(element(by.id('menu.e2e-test')))
       .toBeVisible()
-      .withTimeout(5000);
-    await element(by.text('Modal/E2ETest')).tap();
+      .whileElement(by.id('menu.list'))
+      .scroll(400, 'down');
+    await element(by.id('menu.e2e-test')).tap();
     await waitFor(element(by.text('E2E Test Screen')))
       .toBeVisible()
       .withTimeout(2000);
@@ -175,10 +176,7 @@ describe('ScrollView Wrapping E2E Tests', () => {
       await detoxExpect(element(by.text('Fragment Item 1'))).toBeVisible();
 
       // Scroll to middle
-      await element(by.id('scrollfragment-wrapped-scroll')).scroll(
-        300,
-        'down'
-      );
+      await element(by.id('scrollfragment-wrapped-scroll')).scroll(300, 'down');
       await new Promise((resolve) => setTimeout(resolve, 500));
 
       // Verify middle items are accessible
@@ -187,9 +185,7 @@ describe('ScrollView Wrapping E2E Tests', () => {
         .withTimeout(2000);
 
       // Scroll to bottom
-      await element(by.id('scrollfragment-wrapped-scroll')).scrollTo(
-        'bottom'
-      );
+      await element(by.id('scrollfragment-wrapped-scroll')).scrollTo('bottom');
       await new Promise((resolve) => setTimeout(resolve, 500));
 
       // Verify bottom items are accessible (this is the key test)
@@ -267,9 +263,7 @@ describe('ScrollView Wrapping E2E Tests', () => {
         .withTimeout(2000);
 
       // Scroll to bottom in Fragment-wrapped
-      await element(by.id('scrollfragment-wrapped-scroll')).scrollTo(
-        'bottom'
-      );
+      await element(by.id('scrollfragment-wrapped-scroll')).scrollTo('bottom');
       await new Promise((resolve) => setTimeout(resolve, 500));
 
       // This should succeed with Fragment wrapping

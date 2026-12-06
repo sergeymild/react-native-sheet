@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   StyleSheet,
@@ -9,8 +9,7 @@ import {
 
 import { Button } from '../../components/button';
 import {
-  FittedSheet,
-  type FittedSheetRef,
+  attachScrollViewToGlobalFittedSheet,
   presentGlobalFittedSheet,
 } from 'react-native-sheet2';
 import { ContactList } from '../../components/contactList';
@@ -49,8 +48,7 @@ const Child = () => {
         <ContactList
           count={50}
           onReady={() => {
-            console.log('[LoaderExample.onRea]');
-            //bottomSheetRef.current?.attachScrollViewToSheet();
+            attachScrollViewToGlobalFittedSheet('globalSheet2');
           }}
         />
       )}
@@ -59,10 +57,7 @@ const Child = () => {
 };
 
 export const LoaderExample = () => {
-  const bottomSheetRef = useRef<FittedSheetRef>(null);
-
   const handlePresentPress = useCallback(() => {
-    //bottomSheetRef.current?.show();
     presentGlobalFittedSheet?.({
       name: 'globalSheet2',
       sheetProps: {
@@ -77,12 +72,6 @@ export const LoaderExample = () => {
   return (
     <View style={styles.container}>
       <Button label="Present" onPress={handlePresentPress} />
-      <FittedSheet
-        name={'loaderExample'}
-        ref={bottomSheetRef}
-        params={{ backgroundColor: 'white' }}
-        onSheetDismiss={() => setLoading(-1)}
-      />
     </View>
   );
 };

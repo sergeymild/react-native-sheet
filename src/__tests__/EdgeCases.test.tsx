@@ -198,7 +198,9 @@ describe('Edge Cases', () => {
             <FittedSheet ref={sheetRef}>
               {(data: any) => (
                 <View>
-                  <Text>Data: {data === undefined ? 'undefined' : 'defined'}</Text>
+                  <Text>
+                    Data: {data === undefined ? 'undefined' : 'defined'}
+                  </Text>
                 </View>
               )}
             </FittedSheet>

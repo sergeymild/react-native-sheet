@@ -4,10 +4,11 @@ describe('Max Height Sheet with Padding E2E Test', () => {
   beforeAll(async () => {
     await device.launchApp();
     // Navigate to E2E Test screen once
-    await waitFor(element(by.text('Modal/E2ETest')))
+    await waitFor(element(by.id('menu.e2e-test')))
       .toBeVisible()
-      .withTimeout(5000);
-    await element(by.text('Modal/E2ETest')).tap();
+      .whileElement(by.id('menu.list'))
+      .scroll(400, 'down');
+    await element(by.id('menu.e2e-test')).tap();
     await waitFor(element(by.text('E2E Test Screen')))
       .toBeVisible()
       .withTimeout(3000);
@@ -28,7 +29,9 @@ describe('Max Height Sheet with Padding E2E Test', () => {
       .withTimeout(3000);
 
     // Verify button is visible before tapping
-    await detoxExpect(element(by.id('open-max-height-sheet-button'))).toBeVisible();
+    await detoxExpect(
+      element(by.id('open-max-height-sheet-button'))
+    ).toBeVisible();
 
     // Open the max height sheet
     await element(by.id('open-max-height-sheet-button')).tap();
@@ -43,16 +46,16 @@ describe('Max Height Sheet with Padding E2E Test', () => {
 
     // Verify description mentions 40px padding
     await detoxExpect(
-      element(by.text('This sheet has a maximum height of 300px with 40px padding'))
+      element(
+        by.text('This sheet has a maximum height of 300px with 40px padding')
+      )
     ).toBeVisible();
 
     // Verify ScrollView is present
     await detoxExpect(element(by.id('max-height-scroll-view'))).toBeVisible();
 
     // Verify first few items are visible
-    await detoxExpect(
-      element(by.text('Long content item 1'))
-    ).toBeVisible();
+    await detoxExpect(element(by.text('Long content item 1'))).toBeVisible();
 
     // Try to scroll to the very bottom of the ScrollView
     await element(by.id('max-height-scroll-view')).scrollTo('bottom');
@@ -69,13 +72,18 @@ describe('Max Height Sheet with Padding E2E Test', () => {
         .withTimeout(1000);
 
       // If we reach here, the test should fail because item 40 should NOT be visible
-      throw new Error('Item 40 should NOT be visible due to padding constraints');
+      throw new Error(
+        'Item 40 should NOT be visible due to padding constraints'
+      );
     } catch (error: any) {
       // Expected behavior: item 40 is not visible
       if (error.message && error.message.includes('Timed out')) {
         // This is what we expect - item 40 is not visible
         console.log('✅ Correct: Item 40 is not visible as expected');
-      } else if (error.message && error.message.includes('should NOT be visible')) {
+      } else if (
+        error.message &&
+        error.message.includes('should NOT be visible')
+      ) {
         // We threw this error ourselves - test failed
         throw error;
       } else {
@@ -118,7 +126,9 @@ describe('Max Height Sheet with Padding E2E Test', () => {
 
     // Assert that item 40 is definitely not reachable
     if (lastVisibleItem >= 40) {
-      throw new Error(`Item 40 should not be visible, but last visible item was ${lastVisibleItem}`);
+      throw new Error(
+        `Item 40 should not be visible, but last visible item was ${lastVisibleItem}`
+      );
     }
 
     // Close the sheet
@@ -184,13 +194,13 @@ describe('Max Height Sheet with Padding E2E Test', () => {
     if (found) {
       throw new Error(
         'FAIL: Item 40 is visible, but it should NOT be due to 40px padding constraint. ' +
-        'The padding reduces available space for the ScrollView content.'
+          'The padding reduces available space for the ScrollView content.'
       );
     }
 
     console.log(
       '✅ SUCCESS: Item 40 is correctly NOT visible. ' +
-      'The 40px padding in a 300px max height sheet leaves insufficient space for all 40 items.'
+        'The 40px padding in a 300px max height sheet leaves insufficient space for all 40 items.'
     );
 
     // Close the sheet

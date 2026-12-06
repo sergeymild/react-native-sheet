@@ -1,171 +1,110 @@
-# Testing Guide for react-native-sheet
+# Testing Guide for react-native-sheet2
 
-This document provides an overview of the testing infrastructure for the `react-native-sheet` library.
+The library has two test layers: fast JavaScript unit tests (Jest) and native end-to-end tests (Detox).
 
-## Test Architecture
+| Layer | Tool | Tests | Location | Runs in CI |
+|-------|------|-------|----------|------------|
+| Unit | Jest + @testing-library/react-native | 80 in 7 suites | `src/__tests__/` | Yes |
+| E2E | Detox | 22 in 4 spec files | `e2e/` | No |
 
-```
-┌─────────────────────────────────────────────────────────┐
-│  Unit Tests (Jest + @testing-library/react-native)     │
-│  ✅ 64 tests covering React/JavaScript logic           │
-│  ✅ ~80% code coverage                                  │
-│  ⚡ Fast (~1 second)                                    │
-│  📁 Location: src/__tests__/                            │
-└─────────────────────────────────────────────────────────┘
-                          ↓
-┌─────────────────────────────────────────────────────────┐
-│  E2E Tests (Detox)                                      │
-│  ✅ 7/14 tests passing (50%)                            │
-│  ✅ Tests real native behavior                          │
-│  🐌 Slower (~minutes)                                   │
-│  📁 Location: e2e/                                      │
-└─────────────────────────────────────────────────────────┘
-```
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, unit tests with coverage (`npm test -- --maxWorkers=2 --coverage`), the library build and the Android and iOS example builds. It does not run Detox: E2E tests are run by hand on a simulator or emulator.
 
 ## Quick Start
 
 ```bash
-# Run all unit tests
-yarn test
+# Unit tests
+npm test
 
-# Run unit tests with coverage
-yarn test --coverage
+# Unit tests with coverage
+npm test -- --coverage
 
-# Run E2E tests on iOS
-yarn test:e2e:build:ios
-yarn test:e2e:ios
+# E2E on iOS
+npm run test:e2e:build:ios
+npm run test:e2e:ios
 
-# Run E2E tests on Android
-yarn test:e2e:build:android
-yarn test:e2e:android
+# E2E on Android
+npm run test:e2e:build:android
+npm run test:e2e:android
 ```
 
 ## Unit Tests (Jest)
 
-### What They Test
-
-✅ **React Component Logic**
-- Component rendering and state management
-- Props handling and validation
-- Callbacks and event handlers
-- Context and Provider functionality
-- useEffect hooks and lifecycle
-
-✅ **API Functions**
-- `presentFittedSheet()`
-- `dismissFittedSheet()`
-- `presentGlobalFittedSheet()`
-- Named sheets management
-- Queue behavior
-
-❌ **What They DON'T Test**
-- Native module behavior
-- Actual sheet animations
-- Real gesture handling
-- Native insets and safe area
-- Backdrop rendering
+Unit tests cover the JavaScript side: components, props, the sheet API, queue behavior and logging. The native module is mocked (`jest.setup.js`), so they do not cover native rendering, animations, gestures, insets or the backdrop.
 
 ### Test Files
 
-| File | Tests | Description |
-|------|-------|-------------|
-| `FittedSheet.test.tsx` | 11 | Core component functionality |
-| `SheetProvider.test.tsx` | 8 | Provider and context |
+| File | Tests | Covers |
+|------|-------|--------|
+| `FittedSheet.test.tsx` | 22 | Core component, props, data, scroll view |
+| `SheetProvider.test.tsx` | 7 | Provider and context |
 | `NamedSheets.test.tsx` | 11 | Named sheets API |
-| `GlobalSheets.test.tsx` | 13 | Global sheets API |
-| `EdgeCases.test.tsx` | 18 | Edge cases and complex scenarios |
-| `Utils.test.tsx` | 3 | Utility functions |
-| **Total** | **64** | |
+| `GlobalSheets.test.tsx` | 14 | Global sheets API |
+| `EdgeCases.test.tsx` | 20 | Edge cases and complex scenarios |
+| `Logger.test.tsx` | 3 | Logging, off by default, `enableLogs` |
+| `Utils.test.tsx` | 3 | `viewportSize()` |
+| **Total** | **80** | |
 
 ### Code Coverage
 
+Output of `npm test -- --coverage`:
+
 ```
-All files:             80.79% statements | 79.1% branches | 73.33% functions
-FittedSheet.tsx:       77.61% statements | 76.92% branches | 68.75% functions
-GlobalSheetView.tsx:   82.05% statements | 75% branches | 70% functions
-PublicSheetView.tsx:   87.09% statements | 91.66% branches | 88.88% functions
+Test Suites: 7 passed, 7 total
+Tests:       80 passed, 80 total
+
+File                         | % Stmts | % Branch | % Funcs | % Lines
+All files                    |   80.74 |    83.33 |      72 |   79.54
+ FittedSheet.tsx             |   77.61 |    82.69 |   68.75 |   76.56
+ GlobalSheetView.tsx         |   82.05 |       75 |      70 |   81.81
+ NativeSheet.ts              |       0 |        0 |       0 |       0
+ PublicSheetView.tsx         |   87.09 |    91.66 |   88.88 |   84.61
+ SheetTreeLog.ts             |   33.33 |      100 |       0 |   33.33
+ SheetViewNativeComponent.ts |       0 |      100 |     100 |       0
+ logger.ts                   |     100 |      100 |     100 |     100
 ```
 
 ### Running Unit Tests
 
 ```bash
-# Run all tests
-yarn test
+# All tests
+npm test
 
-# Run in watch mode
-yarn test --watch
+# Watch mode
+npm test -- --watch
 
-# Run with coverage
-yarn test --coverage
+# Coverage
+npm test -- --coverage
 
-# Run specific test file
-yarn test FittedSheet
+# One file
+npm test -- FittedSheet
 
-# Run tests matching pattern
-yarn test --testNamePattern="should present"
-
-# Update snapshots
-yarn test -u
+# Tests matching a name
+npm test -- --testNamePattern="should present"
 ```
 
 ## E2E Tests (Detox)
 
-### What They Test
-
-✅ **Native Functionality**
-- Real bottom sheet rendering
-- Native animations
-- Gesture handling (swipe to dismiss)
-- Scroll view integration
-- Data passing
-- Multiple sheet types (basic, global, named)
-- Custom styling and constraints
-
-✅ **User Interactions**
-- Tap actions
-- Swipe gestures
-- Scrolling
-- Open/close cycles
+E2E tests run the example app on a simulator or emulator and check real native behavior: rendering, swipe to dismiss, scroll view integration, max height and padding.
 
 ### Test Files
 
-| File | Tests | Passing | Description |
-|------|-------|---------|-------------|
-| `sheet.test.ts` | 4 | 4/4 ✅ | Basic sheet operations |
-| `comprehensive-sheet.test.ts` | 10 | 3/10 ⚠️ | Advanced functionality |
-| **Total** | **14** | **7/14 (50%)** | |
+| File | Tests |
+|------|-------|
+| `sheet.test.ts` | 4 |
+| `comprehensive-sheet.test.ts` | 10 |
+| `max-height-padding.test.ts` | 2 |
+| `scrollview-wrapping.test.ts` | 6 |
+| **Total** | **22** |
 
-**Passing Tests:**
-1. ✅ Open and close with button
-2. ✅ Swipe to dismiss
-3. ✅ Scroll in sheet content
-4. ✅ Multiple open/close cycles
-5. ✅ Data passing to sheets
-6. ✅ Backdrop dismiss by swiping
-7. ✅ Rapid multiple operations
-
-**Work in Progress:**
-- ⚠️ Non-dismissable sheets
-- ⚠️ Global sheets API
-- ⚠️ Named sheets API
-- ⚠️ Custom styling
-- ⚠️ Min/max height constraints
-- ⚠️ Rapid operations with different types
-
-*Note: Some tests require UI scroll improvements for off-screen elements.*
+Detox is not part of CI, so there is no recorded pass rate here. Run the suites on your device before relying on them.
 
 ### Test Screen
 
-E2E tests use a dedicated test screen with testIDs:
-- **Location**: `example/src/screens/modal/E2ETestScreen.tsx`
-- **Test IDs**:
-  - `open-sheet-button` - Button to open sheet
-  - `sheet-content` - Sheet container
-  - `sheet-title` - Title in sheet
-  - `close-sheet-button` - Button to close
-  - `sheet-scroll-view` - Scroll view in sheet
+The specs drive `example/src/screens/modal/E2ETestScreen.tsx` through `testID`s, for example `open-basic-sheet-button`, `basic-sheet-content`, `close-basic-sheet-button`, `open-max-height-sheet-button`, `open-scrollview-wrapped-button`.
 
 ### Running E2E Tests
+
+Detox configurations live in `.detoxrc.js` (`ios.sim.debug`, `android.emu.debug`).
 
 #### iOS
 
@@ -175,227 +114,51 @@ brew tap wix/brew
 brew install applesimutils
 
 # Build and test
-yarn test:e2e:build:ios
-yarn test:e2e:ios
+npm run test:e2e:build:ios
+npm run test:e2e:ios
 
-# Run specific test
-detox test e2e/sheet.test.ts --configuration ios.sim.debug
+# One spec
+npx detox test e2e/sheet.test.ts --configuration ios.sim.debug
 ```
 
 #### Android
 
+The emulator name is set in `.detoxrc.js` (`avdName`).
+
 ```bash
-# Start emulator
-emulator -avd Pixel_3a_API_30_x86
-
 # Build and test
-yarn test:e2e:build:android
-yarn test:e2e:android
+npm run test:e2e:build:android
+npm run test:e2e:android
 
-# Run specific test
-detox test e2e/sheet.test.ts --configuration android.emu.debug
+# One spec
+npx detox test e2e/sheet.test.ts --configuration android.emu.debug
 ```
-
-## Test Structure
-
-### Unit Test Example
-
-```typescript
-import { render, waitFor } from '@testing-library/react-native';
-import { FittedSheet, SheetProvider } from '../index';
-
-it('should render sheet when shown', async () => {
-  const TestComponent = () => {
-    const sheetRef = useRef<FittedSheetRef>(null);
-
-    React.useEffect(() => {
-      sheetRef.current?.show();
-    }, []);
-
-    return (
-      <SheetProvider>
-        <FittedSheet ref={sheetRef}>
-          <Text>Sheet Content</Text>
-        </FittedSheet>
-      </SheetProvider>
-    );
-  };
-
-  const { getByText } = render(<TestComponent />);
-
-  await waitFor(() => {
-    expect(getByText('Sheet Content')).toBeTruthy();
-  });
-});
-```
-
-### E2E Test Example
-
-```typescript
-import { device, element, by, expect as detoxExpect, waitFor } from 'detox';
-
-it('should open and close sheet', async () => {
-  // Open sheet
-  await element(by.id('open-sheet-button')).tap();
-
-  // Verify sheet is visible
-  await waitFor(element(by.id('sheet-content')))
-    .toBeVisible()
-    .withTimeout(2000);
-
-  // Close sheet
-  await element(by.id('close-sheet-button')).tap();
-
-  // Verify sheet is hidden
-  await waitFor(element(by.id('sheet-content')))
-    .not.toBeVisible()
-    .withTimeout(2000);
-});
-```
-
-## CI/CD Integration
-
-### GitHub Actions Example
-
-```yaml
-name: Tests
-
-on: [push, pull_request]
-
-jobs:
-  unit-tests:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
-      - run: yarn install
-      - run: yarn test --coverage
-      - uses: codecov/codecov-action@v3
-
-  e2e-ios:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
-      - run: yarn install
-      - run: brew tap wix/brew && brew install applesimutils
-      - run: yarn test:e2e:build:ios
-      - run: yarn test:e2e:ios
-```
-
-## Best Practices
-
-### Unit Tests
-
-1. **Test behavior, not implementation**
-   ```typescript
-   // Good ✅
-   expect(getByText('Sheet Content')).toBeVisible();
-
-   // Bad ❌
-   expect(component.state.isVisible).toBe(true);
-   ```
-
-2. **Use waitFor for async operations**
-   ```typescript
-   await waitFor(() => {
-     expect(getByText('Content')).toBeTruthy();
-   });
-   ```
-
-3. **Clean up after tests**
-   ```typescript
-   beforeEach(() => {
-     dismissFittedSheetsAll();
-   });
-   ```
-
-### E2E Tests
-
-1. **Always use testID for elements**
-   ```tsx
-   <TouchableOpacity testID="my-button">
-   ```
-
-2. **Use waitFor for animations**
-   ```typescript
-   await waitFor(element(by.id('sheet')))
-     .toBeVisible()
-     .withTimeout(2000);
-   ```
-
-3. **Reset state between tests**
-   ```typescript
-   beforeEach(async () => {
-     await device.reloadReactNative();
-   });
-   ```
 
 ## Troubleshooting
 
 ### Unit Tests
 
-**Tests are slow:**
-- Use `--maxWorkers=50%` to limit CPU usage
-- Run only changed tests with `--onlyChanged`
-
-**Coverage not accurate:**
-- Check `jest.config.js` collectCoverageFrom patterns
-- Ensure all source files are included
+- Slow runs: limit workers with `--maxWorkers=2`, or run `--onlyChanged`.
+- Coverage looks off: check `collectCoverageFrom` in `jest.config.js`.
 
 ### E2E Tests
 
-**iOS build fails:**
-```bash
-cd example/ios
-pod install
-xcodebuild clean
-```
-
-**Android emulator issues:**
-```bash
-# Cold boot emulator
-emulator -avd Pixel_3a_API_30_x86 -no-snapshot-load
-```
-
-**Tests are flaky:**
-- Increase timeout values
-- Add more waitFor calls
-- Check if animations are interfering
+- iOS build fails: `cd example/ios && pod install`, then clean the build.
+- Android emulator issues: cold boot it with `emulator -avd <avdName> -no-snapshot-load`.
+- Flaky tests: raise timeouts, add `waitFor` calls, check that animations are not interfering.
 
 ## Documentation
 
-- [Unit Tests README](src/__tests__/README.md) - Detailed unit test documentation
-- [E2E Tests README](e2e/README.md) - E2E setup and usage guide
-- [Detox Documentation](https://wix.github.io/Detox/) - Official Detox docs
-
-## Future Improvements
-
-### Unit Tests
-- [ ] Add tests for iOS-specific behavior
-- [ ] Add tests for Android-specific behavior
-- [ ] Increase coverage to 90%+
-
-### E2E Tests
-- [ ] Keyboard handling tests
-- [ ] Dynamic snap points tests
-- [ ] Multiple sheets stacking tests
-- [ ] Queue behavior tests
-- [ ] Global sheet API tests
-- [ ] Backdrop interaction tests
-- [ ] Prevent dismiss behavior tests
+- [Unit Tests README](src/__tests__/README.md)
+- [E2E Tests README](e2e/README.md)
+- [Detox Documentation](https://wix.github.io/Detox/)
 
 ## Contributing
 
-When adding new features, please:
-1. Write unit tests for JavaScript logic
-2. Add E2E tests for user-facing behavior
-3. Update this documentation
-4. Ensure all tests pass before submitting PR
+Before sending a change:
 
 ```bash
-# Before committing
-yarn test
-yarn typecheck
-yarn lint
+npm test
+npm run typecheck
+npm run lint
 ```

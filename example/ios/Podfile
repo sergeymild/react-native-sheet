@@ -33,5 +33,16 @@ target 'Sheet2Example' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    fmt_base = File.join(installer.sandbox.root.to_s, 'fmt/include/fmt/base.h')
+    if File.exist?(fmt_base)
+      source = File.read(fmt_base)
+      marker = "#if FMT_USE_CONSTEVAL\n#  define FMT_CONSTEVAL consteval"
+      patch = "#undef FMT_USE_CONSTEVAL\n#define FMT_USE_CONSTEVAL 0\n"
+      if source.include?(marker) && !source.include?(patch + marker)
+        File.chmod(0644, fmt_base)
+        File.write(fmt_base, source.sub(marker, patch + marker))
+      end
+    end
   end
 end

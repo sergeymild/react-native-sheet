@@ -24,6 +24,10 @@ export default defineConfig([
     },
   },
   {
+    files: ['jest.setup.js'],
+    languageOptions: { globals: { jest: 'readonly' } },
+  },
+  {
     ignores: ['node_modules/', 'lib/'],
   },
 ]);

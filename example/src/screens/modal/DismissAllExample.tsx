@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '../../components/button';
@@ -7,7 +7,7 @@ import {
   dismissFittedSheet,
   dismissFittedSheetsAll,
   presentFittedSheet,
-} from '../../../../src/PublicSheetView';
+} from 'react-native-sheet2';
 
 export const DismissAllExample = () => {
   const [value, setValue] = useState('empty');

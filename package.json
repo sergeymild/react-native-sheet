@@ -3,8 +3,8 @@
   "workspaces": [
     "example"
   ],
-  "version": "7.12.5",
-  "description": "Native implementation of Bottom sheet",
+  "version": "7.12.6",
+  "description": "Truly native bottom sheet for React Native on iOS and Android: auto height, scrollable content, stacked, inline and centered sheets. No Reanimated, no Gesture Handler.",
   "main": "src/index.tsx",
   "module": "src/index",
   "react-native": "src/index",
@@ -30,6 +30,9 @@
   ],
   "scripts": {
     "example": "npm --prefix example",
+    "example:ios": "npm --prefix example run ios",
+    "example:android": "npm --prefix example run android",
+    "example:start": "npm --prefix example run start",
     "test": "jest",
     "test:e2e:ios": "detox test --configuration ios.sim.debug",
     "test:e2e:android": "detox test --configuration android.emu.debug",
@@ -44,8 +47,24 @@
   },
   "keywords": [
     "react-native",
+    "bottom-sheet",
+    "bottomsheet",
+    "native-bottom-sheet",
+    "native-sheet",
+    "sheet",
+    "modal",
+    "modal-sheet",
+    "form-sheet",
+    "bottom-drawer",
+    "drawer",
+    "action-sheet",
     "ios",
-    "android"
+    "android",
+    "fabric",
+    "new-architecture",
+    "turbo-module",
+    "bottomsheetbehavior",
+    "no-reanimated"
   ],
   "repository": {
     "type": "git",

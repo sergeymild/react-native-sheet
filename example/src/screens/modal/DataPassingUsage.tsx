@@ -148,9 +148,7 @@ export const DataPassingUsage: React.FC = () => {
       </FittedSheet>
 
       {/* Complex: Pass and Return Data */}
-      <Text style={styles.sectionTitle}>
-        3. Pass Data In + Return Data Out
-      </Text>
+      <Text style={styles.sectionTitle}>3. Pass Data In + Return Data Out</Text>
       <Text style={styles.sectionDescription}>
         Combine both patterns: receive data via show() and return via hide()
       </Text>
@@ -240,7 +238,7 @@ export const DataPassingUsage: React.FC = () => {
 
 // Separate component for product editing to properly use hooks
 const ProductEditContent: React.FC<{
-  sheetRef: React.RefObject<FittedSheetRef>;
+  sheetRef: React.RefObject<FittedSheetRef | null>;
   data: any;
 }> = ({ sheetRef, data }) => {
   const [price, setPrice] = useState(data?.price?.toString() || '');
@@ -300,9 +298,9 @@ const ProductEditContent: React.FC<{
 };
 
 // Separate component for form to properly use hooks
-const FormContent: React.FC<{ sheetRef: React.RefObject<FittedSheetRef> }> = ({
-  sheetRef,
-}) => {
+const FormContent: React.FC<{
+  sheetRef: React.RefObject<FittedSheetRef | null>;
+}> = ({ sheetRef }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [age, setAge] = useState('');

@@ -3,10 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '../../components/button';
 import { FittedSheet } from 'react-native-sheet2';
-import {
-  dismissFittedSheet,
-  presentFittedSheet,
-} from '../../../../src/PublicSheetView';
+import { dismissFittedSheet, presentFittedSheet } from 'react-native-sheet2';
 
 export const QueueExample = () => {
   const [value, setValue] = useState('empty');

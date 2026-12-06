@@ -1,18 +1,18 @@
 /**
  * Created by andrewhurst on 10/5/15.
  */
-import React, { PureComponent } from 'react';
+import { PureComponent } from 'react';
 import {
-  EmitterSubscription,
+  type EmitterSubscription,
   Keyboard,
-  KeyboardEvent,
+  type KeyboardEvent,
   LayoutAnimation,
-  LayoutAnimationConfig,
+  type LayoutAnimationConfig,
   Platform,
-  StyleProp,
+  type StyleProp,
   StyleSheet,
   View,
-  ViewStyle,
+  type ViewStyle,
 } from 'react-native';
 
 // From: https://medium.com/man-moon/writing-modern-react-native-ui-e317ff956f02

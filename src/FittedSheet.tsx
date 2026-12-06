@@ -3,7 +3,6 @@ import {
   Dimensions,
   type LayoutChangeEvent,
   Platform,
-  StatusBar,
   type StyleProp,
   View,
   type ViewStyle,
@@ -30,8 +29,8 @@ export interface FittedSheetParams {
    */
   windowLevel?: 'normal' | 'statusBar' | 'alert';
   /**
-   * iOS only. When true, presents the sheet in the current view controller
-   * instead of creating a separate UIWindow. Default: false.
+   * When true, presents the sheet inside the current screen instead of a
+   * separate window (iOS) or dialog (Android). Default: false.
    */
   useInlinePresentation?: boolean;
   /**
@@ -40,7 +39,7 @@ export interface FittedSheetParams {
    * - 'center': floats in the vertical center as a dialog card, the whole
    *   screen is dimmed, dismissed by swiping down or tapping the dim.
    * - 'footer': with `useInlinePresentation`, a static bar pinned to the bottom
-   *   of the screen above inline sheets; no gestures, no dim. Android only for now.
+   *   of the screen above inline sheets; no gestures, no dim. iOS and Android.
    * When 'center', `useInlinePresentation` is ignored (always modal).
    */
   presentationStyle?: 'bottom' | 'center' | 'footer';
@@ -206,20 +205,6 @@ export class PrivateFittedSheet extends React.PureComponent<SheetProps, State> {
     }
 
     if (__DEV__) {
-      //@ts-ignore
-      const logJson = JSON.stringify(
-        {
-          maxHeight,
-          maxWidth,
-          nativeHeight,
-          isLandscape: this.state.isLandscape,
-          h: Dimensions.get('window').height,
-          sb: StatusBar.currentHeight,
-          dimensions: this.dimensions,
-        },
-        undefined,
-        2
-      );
       this.log('render');
     }
     const background = this.props?.params?.backgroundColor;

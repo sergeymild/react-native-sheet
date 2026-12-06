@@ -1,5 +1,5 @@
-import React, { useRef } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useRef } from 'react';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import {
   createNativeStackNavigator,
   type NativeStackScreenProps,
@@ -25,11 +25,17 @@ const HomeScreen = ({
       <Text style={styles.title}>Full Screen Modal over Sheet</Text>
       <Text style={styles.description}>
         Press "Show Sheet", then tap "Open Full Screen Modal" from inside the
-        sheet. On Android the modal appears BELOW the sheet (bug), on iOS it
-        appears on top.
+        sheet. The modal covers the sheet on both iOS and Android.{' '}
+        {Platform.OS === 'ios'
+          ? 'On iOS the sheet is still open after you close the modal.'
+          : 'On Android the sheet is closed after you close the modal.'}
       </Text>
 
       <Button label="Show Sheet" onPress={() => sheetRef.current?.show()} />
+      <Button
+        label="Back to menu"
+        onPress={() => navigation.getParent()?.goBack()}
+      />
 
       <FittedSheet
         ref={sheetRef}
@@ -42,8 +48,7 @@ const HomeScreen = ({
         <View style={styles.sheetContent}>
           <Text style={styles.sheetTitle}>Sheet is open</Text>
           <Text style={styles.sheetHint}>
-            Now navigate to the full screen modal — it should render ABOVE this
-            sheet.
+            Open the full screen modal: it covers this sheet.
           </Text>
           <Button
             label="Open Full Screen Modal"
@@ -65,9 +70,7 @@ const FullScreenModalScreen = ({
   <View style={styles.modalContainer}>
     <Text style={styles.modalTitle}>Full Screen Modal</Text>
     <Text style={styles.modalBody}>
-      If you can see this text and the sheet is hidden behind it — things work.
-      If this is rendered under the sheet (you can't see the red background on
-      Android) — bug reproduced.
+      The sheet from the previous screen is covered by this modal.
     </Text>
     <Button label="Close" onPress={() => navigation.goBack()} />
   </View>
@@ -79,7 +82,7 @@ export const FullScreenModalOverSheetExample = () => (
     <Stack.Screen
       name="FullScreenModal"
       component={FullScreenModalScreen}
-      options={{ presentation: 'formSheet' }}
+      options={{ presentation: 'fullScreenModal' }}
     />
   </Stack.Navigator>
 );

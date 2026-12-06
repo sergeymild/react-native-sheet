@@ -4,10 +4,10 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button } from '../../components/button';
 import { ContactList } from '../../components/contactList';
 import { KeyboardSpacer } from '../../components/KeyboardSpacer';
-import { FittedSheet } from 'react-native-sheet2';
+import { FittedSheet, type FittedSheetRef } from 'react-native-sheet2';
 
 export const Keyboard3Example = () => {
-  const bottomSheetRef = useRef<FittedSheet>(null);
+  const bottomSheetRef = useRef<FittedSheetRef>(null);
   const [keyboardHeight, setKH] = useState(0);
   const [count, setCount] = useState(2);
 
@@ -27,6 +27,7 @@ export const Keyboard3Example = () => {
 
       <FittedSheet
         ref={bottomSheetRef}
+        params={{ backgroundColor: 'white' }}
         onSheetDismiss={() => {
           setKH(0);
           setCount(2);

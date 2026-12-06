@@ -1,116 +1,73 @@
-# Test Suite for react-native-sheet
+# Unit tests for react-native-sheet2
 
-This directory contains comprehensive unit tests for the `react-native-sheet` library.
+Jest unit tests for the JavaScript side of the library. The native module is mocked, so native rendering, animations and gestures are covered by the Detox tests in `e2e/` instead (see `TESTING.md`).
 
-## Test Coverage
+## Results
 
-**Overall Coverage: ~80%**
+Output of `npm test -- --coverage`: 7 suites, 80 tests, all passing.
 
-| File                         | Statements | Branches | Functions | Lines |
-|------------------------------|-----------|----------|-----------|-------|
-| FittedSheet.tsx              | 77.61%    | 76.92%   | 68.75%    | 76.56% |
-| GlobalSheetView.tsx          | 82.05%    | 75%      | 70%       | 81.81% |
-| PublicSheetView.tsx          | 87.09%    | 91.66%   | 88.88%    | 84.61% |
+| File                        | Statements | Branches | Functions | Lines  |
+|-----------------------------|-----------|----------|-----------|--------|
+| All files                   | 80.74%    | 83.33%   | 72%       | 79.54% |
+| FittedSheet.tsx             | 77.61%    | 82.69%   | 68.75%    | 76.56% |
+| GlobalSheetView.tsx         | 82.05%    | 75%      | 70%       | 81.81% |
+| PublicSheetView.tsx         | 87.09%    | 91.66%   | 88.88%    | 84.61% |
+| SheetTreeLog.ts             | 33.33%    | 100%     | 0%        | 33.33% |
+| logger.ts                   | 100%      | 100%     | 100%      | 100%   |
+| NativeSheet.ts, SheetViewNativeComponent.ts | 0% | 0% / 100% | 0% / 100% | 0% |
 
 ## Test Files
 
-### 1. **FittedSheet.test.tsx** (11 tests)
-Tests for the core FittedSheet component:
-- ✅ Basic rendering and visibility
-- ✅ Props (backgroundColor, cornerRadius, heights, dismissable)
-- ✅ Data passing to children
-- ✅ ScrollView attachment
-- ✅ Root view styling
+### FittedSheet.test.tsx (22 tests)
+The core FittedSheet component: rendering and visibility, props, data passing, scroll view attachment, root view styling.
 
-### 2. **SheetProvider.test.tsx** (8 tests)
-Tests for the SheetProvider component:
-- ✅ Rendering with/without global sheet view
-- ✅ Global sheet props inheritance
-- ✅ Multiple and nested children support
+### SheetProvider.test.tsx (7 tests)
+The SheetProvider component: rendering with and without the global sheet view, props inheritance, multiple and nested children.
 
-### 3. **NamedSheets.test.tsx** (11 tests)
-Tests for named sheet API:
-- ✅ `presentFittedSheet()` with names and data
-- ✅ `dismissFittedSheet()` functionality
-- ✅ Multiple named sheets management
-- ✅ `dismissFittedSheetsAll()` and `dismissFittedPresented()`
-- ✅ `attachScrollViewToFittedSheet()`
-- ✅ Name conflict warnings
+### NamedSheets.test.tsx (11 tests)
+The named sheets API: `presentFittedSheet()`, `dismissFittedSheet()`, `dismissFittedSheetsAll()`, `dismissFittedPresented()`, `attachScrollViewToFittedSheet()`, name conflict warnings.
 
-### 4. **GlobalSheets.test.tsx** (13 tests)
-Tests for global sheets API:
-- ✅ `presentGlobalFittedSheet()` with custom props
-- ✅ Multiple global sheets
-- ✅ `dismissGlobalFittedSheet()`
-- ✅ `attachScrollViewToGlobalFittedSheet()`
-- ✅ Memory management with rapid operations
-- ✅ Props inheritance from SheetProvider
+### GlobalSheets.test.tsx (14 tests)
+The global sheets API: `presentGlobalFittedSheet()`, `dismissGlobalFittedSheet()`, `attachScrollViewToGlobalFittedSheet()`, rapid operations, props inheritance from SheetProvider.
 
-### 5. **EdgeCases.test.tsx** (18 tests)
-Tests for edge cases and complex scenarios:
-- ✅ Non-dismissable sheets
-- ✅ Rapid show/hide cycles
-- ✅ Data passing edge cases (undefined, null, complex objects)
-- ✅ Pass-through parameters
-- ✅ Queue behavior with multiple sheets
-- ✅ Size constraint edge cases
-- ✅ Unmounting while shown
+### EdgeCases.test.tsx (20 tests)
+Non-dismissable sheets, rapid show and hide, data edge cases, queue behavior, size constraints, unmounting while shown.
 
-### 6. **Utils.test.tsx** (3 tests)
-Tests for utility functions:
-- ✅ `viewportSize()` function
+### Logger.test.tsx (3 tests)
+Logging is silent by default, turns on after enabling, and follows the `enableLogs` prop of SheetProvider.
+
+### Utils.test.tsx (3 tests)
+`viewportSize()`.
 
 ## Running Tests
 
 ```bash
-# Run all tests
-yarn test
+# All tests
+npm test
 
-# Run tests in watch mode
-yarn test --watch
+# Watch mode
+npm test -- --watch
 
-# Run tests with coverage
-yarn test --coverage
+# Coverage
+npm test -- --coverage
 
-# Run specific test file
-yarn test FittedSheet
+# One file
+npm test -- FittedSheet
 
-# Run tests matching pattern
-yarn test --testNamePattern="should present"
+# Tests matching a name
+npm test -- --testNamePattern="should present"
 ```
 
-## Test Configuration
+## Configuration
 
-- **Framework**: Jest with React Native preset
-- **Testing Library**: `@testing-library/react-native` v13.3.3
-- **Test Renderer**: `react-test-renderer` v19.1.0
-
-Configuration files:
-- `jest.config.js` - Jest configuration
-- `jest.setup.js` - Test environment setup and mocks
+- Framework: Jest with the React Native preset
+- Testing Library: `@testing-library/react-native` ^13.3.3
+- Test renderer: `react-test-renderer` 19.1.0
+- `jest.config.js`: Jest configuration
+- `jest.setup.js`: environment setup and native module mocks
 
 ## Limitations
 
-### Native Module Mocking
-
-Some tests have limitations due to React Native's native module requirements:
-
-1. **Dismiss Behavior**: Tests verify that dismiss methods can be called without errors, but actual sheet dismissal and DOM removal require native module integration that cannot be fully simulated in unit tests.
-
-2. **onSheetDismiss Callbacks**: While the callbacks are properly configured, they are not triggered in unit tests without native module support.
-
-3. **Animation**: Sheet animations are not tested as they require native rendering.
-
-### Integration Testing
-
-For complete end-to-end testing including native behaviors, consider:
-- Using Detox or Maestro for E2E testing
-- Running tests in actual React Native environment
-- Testing on physical devices or emulators
-
-## Notes
-
-- All tests pass successfully (64/64) ✅
-- Console logs from the library are suppressed during tests
-- Tests focus on API correctness and component behavior
-- Examples in `/example` directory remain for demonstration purposes
+- Dismiss methods are checked to run without errors; actual native dismissal and `onSheetDismiss` callbacks need the native module and are not triggered here.
+- Sheet animations are not tested.
+- For native behavior use the Detox tests: `npm run test:e2e:ios` or `npm run test:e2e:android`. CI runs only the unit tests.

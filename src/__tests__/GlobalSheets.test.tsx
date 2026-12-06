@@ -9,7 +9,7 @@ import {
 } from '../index';
 
 describe('Global Sheets API (Simplified)', () => {
-  const TestWrapper = ({ children }: { children: React.ReactNode }) => (
+  const TestWrapper = ({ children }: { children?: React.ReactNode }) => (
     <SheetProvider addGlobalSheetView>{children}</SheetProvider>
   );
 

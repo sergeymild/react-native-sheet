@@ -8,10 +8,11 @@ describe('Comprehensive Bottom Sheet E2E Tests', () => {
   beforeEach(async () => {
     await device.reloadReactNative();
     // Navigate to E2E Test screen
-    await waitFor(element(by.text('Modal/E2ETest')))
+    await waitFor(element(by.id('menu.e2e-test')))
       .toBeVisible()
-      .withTimeout(5000);
-    await element(by.text('Modal/E2ETest')).tap();
+      .whileElement(by.id('menu.list'))
+      .scroll(400, 'down');
+    await element(by.id('menu.e2e-test')).tap();
     await waitFor(element(by.text('E2E Test Screen')))
       .toBeVisible()
       .withTimeout(2000);

@@ -14,7 +14,7 @@ import {
   attachScrollViewToFittedSheet,
   dismissFittedSheet,
   presentFittedSheet,
-} from '../../../../src/PublicSheetView';
+} from 'react-native-sheet2';
 
 export const NamedExample = () => {
   const [isLoading, setLoading] = useState<-1 | 0 | 1>(-1);

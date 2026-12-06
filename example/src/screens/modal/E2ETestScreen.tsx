@@ -173,7 +173,9 @@ export default function E2ETestScreen() {
 
       {/* ScrollView Wrapped in View */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>ScrollView in View (Problematic)</Text>
+        <Text style={styles.sectionTitle}>
+          ScrollView in View (Problematic)
+        </Text>
         <Text style={styles.warningText}>
           ⚠️ ScrollView wrapped in View may incorrectly calculate height
         </Text>
