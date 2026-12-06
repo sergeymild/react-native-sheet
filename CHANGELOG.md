@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [7.12.7] - 2026-12-06
+
+### Fixed
+- `dismissGlobalFittedSheet(name)` closes the sheet with the native animation and then calls `onDismiss`; before, the sheet vanished at once and `onDismiss` was never called.
+- Android: an inline sheet and a footer stay open after a full-screen modal shown above them is closed.
+
 ## [7.12.6] - 2026-12-06
 
 ### Fixed
@@ -181,7 +187,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 - Maintenance release.
 
-[Unreleased]: https://github.com/sergeymild/react-native-sheet/compare/7.12.6...HEAD
+[Unreleased]: https://github.com/sergeymild/react-native-sheet/compare/7.12.7...HEAD
+[7.12.7]: https://github.com/sergeymild/react-native-sheet/compare/7.12.6...7.12.7
 [7.12.6]: https://github.com/sergeymild/react-native-sheet/compare/7.12.5...7.12.6
 [7.12.5]: https://github.com/sergeymild/react-native-sheet/compare/7.12.4...7.12.5
 [7.12.4]: https://github.com/sergeymild/react-native-sheet/compare/7.12.3...7.12.4

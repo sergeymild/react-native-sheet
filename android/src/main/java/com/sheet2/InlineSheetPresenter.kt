@@ -153,6 +153,22 @@ internal class InlineSheetPresenter(
     }
   }
 
+  fun reattachToCurrentRoot() {
+    val layout = overlay ?: return
+    val root = findInlineRoot(anchor) ?: return
+    val previousParent = layout.parent as? ViewGroup
+    if (previousParent === root) return
+    SheetTreeLog.log(
+      anchor.context,
+      "inline.reattachOverlay",
+      "from=${SheetTreeLog.tag(previousParent)} to=${SheetTreeLog.tag(root)}",
+    )
+    previousParent?.removeView(layout)
+    root.addView(layout)
+    InlineFooterPresenter.bringFootersToFront(root)
+    layout.post { anchor.pushContentOriginOffset() }
+  }
+
   fun dismiss(animated: Boolean = true, invokeCallback: Boolean = true) {
     val layout = overlay ?: return
     hideKeyboard()

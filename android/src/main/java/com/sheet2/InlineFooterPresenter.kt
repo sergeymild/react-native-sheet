@@ -43,6 +43,21 @@ internal class InlineFooterPresenter(
     hostView.post { anchor.pushContentOriginOffset() }
   }
 
+  fun reattachToCurrentRoot() {
+    val layout = overlay ?: return
+    val root = findInlineRoot(anchor) ?: return
+    val previousParent = layout.parent as? ViewGroup
+    if (previousParent === root) return
+    SheetTreeLog.log(
+      anchor.context,
+      "footer.reattachOverlay",
+      "from=${SheetTreeLog.tag(previousParent)} to=${SheetTreeLog.tag(root)}",
+    )
+    previousParent?.removeView(layout)
+    root.addView(layout)
+    hostView.post { anchor.pushContentOriginOffset() }
+  }
+
   fun dismiss() {
     val layout = overlay ?: return
     footers.remove(layout)

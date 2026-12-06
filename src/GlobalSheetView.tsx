@@ -40,6 +40,9 @@ interface Props {
 // Global state at module level
 const sheetRefs = new Map<string, FittedSheetRef>();
 const sheets = new Map<string, GlobalProps>();
+const closing = new Set<string>();
+const pending = new Map<string, GlobalProps>();
+const generations = new Map<string, number>();
 let forceUpdate: () => void;
 
 let presentGlobalSheet: (params: GlobalProps) => void;
@@ -76,9 +79,16 @@ const handleSheetDismiss = (name: string) => {
     totalRefs: sheetRefs.size,
   });
   const dataToRender = sheets.get(name);
-  dataToRender?.onDismiss?.();
   sheets.delete(name);
-  // Note: Don't delete from sheetRefs here - let React unmounting clean it up via handleSheetRef
+  sheetRefs.delete(name);
+  closing.delete(name);
+  generations.set(name, (generations.get(name) ?? 0) + 1);
+  const next = pending.get(name);
+  if (next) {
+    pending.delete(name);
+    sheets.set(name, next);
+  }
+  dataToRender?.onDismiss?.();
   sheetLog('[GlobalSheetView.handleSheetDismiss] after cleanup', {
     name,
     totalSheets: sheets.size,
@@ -149,6 +159,11 @@ export const GlobalSheetView: React.FC<Props> = memo((props) => {
         name: params.name,
         beforeAdd: sheets.size,
       });
+      if (closing.has(params.name)) {
+        pending.get(params.name)?.onDismiss?.();
+        pending.set(params.name, params);
+        return;
+      }
       sheets.set(params.name, params);
       sheetLog('[GlobalSheetView.presentGlobalSheet] after add', {
         name: params.name,
@@ -160,15 +175,24 @@ export const GlobalSheetView: React.FC<Props> = memo((props) => {
     dismissGlobalSheet = (name) => {
       sheetLog('[GlobalSheetView.dismissGlobalSheet]', {
         name,
-        beforeDelete: sheets.size,
+        hasData: sheets.has(name),
+        hasRef: sheetRefs.has(name),
       });
-      sheets.delete(name);
-      sheetRefs.delete(name); // Also clean up ref to prevent memory leak
-      sheetLog('[GlobalSheetView.dismissGlobalSheet] after delete', {
-        name,
-        afterDelete: sheets.size,
-      });
-      forceUpdate();
+      if (closing.has(name)) {
+        const queued = pending.get(name);
+        pending.delete(name);
+        queued?.onDismiss?.();
+        return;
+      }
+      const ref = sheetRefs.get(name);
+      if (ref && sheets.has(name)) {
+        closing.add(name);
+        ref.hide();
+        return;
+      }
+      if (sheets.has(name)) {
+        handleSheetDismiss(name);
+      }
     };
 
     return () => {
@@ -179,6 +203,9 @@ export const GlobalSheetView: React.FC<Props> = memo((props) => {
       // Clean up all sheets and refs to prevent memory leaks
       sheets.clear();
       sheetRefs.clear();
+      closing.clear();
+      pending.clear();
+      generations.clear();
 
       // Reset functions to no-op
       presentGlobalSheet = () => {
@@ -202,7 +229,11 @@ export const GlobalSheetView: React.FC<Props> = memo((props) => {
   return (
     <>
       {Array.from(sheets.keys()).map((name) => (
-        <GlobalSheetItem key={name} name={name} defaultProps={props.props} />
+        <GlobalSheetItem
+          key={`${name}:${generations.get(name) ?? 0}`}
+          name={name}
+          defaultProps={props.props}
+        />
       ))}
     </>
   );

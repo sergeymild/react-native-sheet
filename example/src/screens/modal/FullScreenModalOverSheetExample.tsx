@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import {
   createNativeStackNavigator,
   type NativeStackScreenProps,
@@ -25,10 +25,8 @@ const HomeScreen = ({
       <Text style={styles.title}>Full Screen Modal over Sheet</Text>
       <Text style={styles.description}>
         Press "Show Sheet", then tap "Open Full Screen Modal" from inside the
-        sheet. The modal covers the sheet on both iOS and Android.{' '}
-        {Platform.OS === 'ios'
-          ? 'On iOS the sheet is still open after you close the modal.'
-          : 'On Android the sheet is closed after you close the modal.'}
+        sheet. The modal covers the sheet, and the sheet is still open after you
+        close the modal.
       </Text>
 
       <Button label="Show Sheet" onPress={() => sheetRef.current?.show()} />

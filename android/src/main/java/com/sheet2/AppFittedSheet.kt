@@ -410,6 +410,13 @@ open class AppFittedSheet(context: Context) :
   override fun onHostPause() {}
   override fun onHostDestroy() { onDropInstance() }
 
+  override fun onAttachedToWindow() {
+    super.onAttachedToWindow()
+    if (!useInlinePresentation) return
+    inlinePresenter.reattachToCurrentRoot()
+    footerPresenter.reattachToCurrentRoot()
+  }
+
   override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {}
 
   companion object {

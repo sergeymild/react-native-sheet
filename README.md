@@ -161,7 +161,7 @@ presentGlobalFittedSheet({
 });
 ```
 
-From `sheetProps`, global sheets use `params` and `rootViewStyle`; each falls back to `globalSheetProps` when not set. Global sheets have no `show(data)` / `hide(result)`: pass data in through the `children` you build, and read results in your own `onDismiss` closure. `onDismiss` is called when the user closes the sheet (swipe, tap outside, back button). It is not called when you close the sheet with `dismissGlobalFittedSheet`, which removes it at once, without an animation.
+From `sheetProps`, global sheets use `params` and `rootViewStyle`; each falls back to `globalSheetProps` when not set. Global sheets have no `show(data)` / `hide(result)`: pass data in through the `children` you build, and read results in your own `onDismiss` closure. `onDismiss` is called when the user closes the sheet (swipe, tap outside, back button). It is also called after you close the sheet with `dismissGlobalFittedSheet`, once the closing animation has finished.
 
 ### Passing data in and results out
 
@@ -403,7 +403,7 @@ const lastEntries = getSheetTreeLog(); // last 32 entries, newest last
 | `dismissFittedPresented()` | `boolean` | Close the top modal sheet. Inline sheets are not affected. |
 | `dismissFittedSheetsAll()` | `boolean` | Close every modal sheet. Inline sheets are not affected. |
 | `presentGlobalFittedSheet(params: { name: string; onDismiss?: () => void; sheetProps?: SheetProps; children: ReactElement \| ReactElement[] })` | `void` | Show a global sheet. Needs `<SheetProvider addGlobalSheetView>`. |
-| `dismissGlobalFittedSheet(name: string)` | `void` | Remove a global sheet at once, without an animation and without calling its `onDismiss`. |
+| `dismissGlobalFittedSheet(name: string)` | `void` | Close a global sheet with the normal closing animation, then call its `onDismiss`. Does nothing for an unknown name. |
 | `attachScrollViewToGlobalFittedSheet(name: string)` | `boolean` | `attachScrollViewToSheet()` for a global sheet; `false` if not found. |
 | `setSheetLogsEnabled(value: boolean)` | `void` | Turn JS and native logs on or off. |
 | `addSheetTreeListener(handler: (entry: string) => void)` | `EmitterSubscription` | Android only. Receive every native view-tree move. |

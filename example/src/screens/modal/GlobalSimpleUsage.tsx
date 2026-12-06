@@ -98,7 +98,47 @@ const DynamicScrollViewSheet: React.FC<{ sheetName: string }> = ({
   );
 };
 
+const SHEET_1_PROPS = {
+  params: {
+    backgroundColor: 'white',
+    topLeftRightCornerRadius: 10,
+  },
+  rootViewStyle: {
+    paddingBottom: 56,
+  },
+};
+
 export const GlobalSimpleUsage: React.FC = () => {
+  const [dismissCounts, setDismissCounts] = useState({
+    first: 0,
+    replaced: 0,
+  });
+
+  const replaceSheet1 = () => {
+    console.log('\n=== TEST: Replace Sheet 1 (dismiss + present again) ===');
+    dismissGlobalFittedSheet('globalSheet1');
+    presentGlobalFittedSheet({
+      name: 'globalSheet1',
+      onDismiss: () => {
+        console.log('[GlobalSimpleUsage.onDismiss] globalSheet1 replaced');
+        setDismissCounts((prev) => ({ ...prev, replaced: prev.replaced + 1 }));
+      },
+      sheetProps: {
+        ...SHEET_1_PROPS,
+        params: { ...SHEET_1_PROPS.params, backgroundColor: 'lightyellow' },
+      },
+      children: (
+        <View style={{ flexGrow: 1, padding: 20 }}>
+          <Text style={styles.sheetTitle}>Sheet 1 — replaced</Text>
+          <Button
+            label="Dismiss Replaced Sheet"
+            onPress={() => dismissGlobalFittedSheet('globalSheet1')}
+          />
+        </View>
+      ),
+    });
+  };
+
   return (
     <ScrollView style={styles.container}>
       <Text style={styles.title}>🧪 Global Sheet Testing</Text>
@@ -109,10 +149,12 @@ export const GlobalSimpleUsage: React.FC = () => {
         label="Present Global Sheet 1"
         onPress={() => {
           console.log('\n=== TEST: Present Sheet 1 ===');
+          setDismissCounts({ first: 0, replaced: 0 });
           presentGlobalFittedSheet?.({
             name: 'globalSheet1',
             onDismiss: () => {
               console.log('[GlobalSimpleUsage.onDismiss] globalSheet1');
+              setDismissCounts((prev) => ({ ...prev, first: prev.first + 1 }));
             },
             sheetProps: {
               params: {
@@ -135,6 +177,7 @@ export const GlobalSimpleUsage: React.FC = () => {
                     dismissGlobalFittedSheet('globalSheet1');
                   }}
                 />
+                <Button label="Replace This Sheet" onPress={replaceSheet1} />
                 <Button
                   label="Present Global Sheet 2"
                   onPress={() => {
@@ -266,6 +309,15 @@ export const GlobalSimpleUsage: React.FC = () => {
           });
         }}
       />
+
+      <Button
+        testID="global.replace"
+        label="Replace Sheet 1 (dismiss + present again)"
+        onPress={replaceSheet1}
+      />
+      <Text testID="global.dismissLog" style={styles.dataText}>
+        first: {dismissCounts.first}, replaced: {dismissCounts.replaced}
+      </Text>
 
       <Text style={styles.sectionTitle}>Dismiss Tests:</Text>
 

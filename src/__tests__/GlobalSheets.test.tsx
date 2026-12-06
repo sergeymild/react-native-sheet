@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, waitFor } from '@testing-library/react-native';
+import { act, render, waitFor } from '@testing-library/react-native';
 import { Text, View } from 'react-native';
 import {
   SheetProvider,
@@ -7,6 +7,7 @@ import {
   dismissGlobalFittedSheet,
   attachScrollViewToGlobalFittedSheet,
 } from '../index';
+import { Commands } from '../SheetViewNativeComponent';
 
 describe('Global Sheets API (Simplified)', () => {
   const TestWrapper = ({ children }: { children?: React.ReactNode }) => (
@@ -186,6 +187,398 @@ describe('Global Sheets API (Simplified)', () => {
       // Should not throw error
       dismissGlobalFittedSheet('nonExistent');
       expect(true).toBe(true);
+    });
+  });
+
+  describe('dismissGlobalFittedSheet with native animation', () => {
+    const dismissSheet = Commands.dismissSheet as jest.Mock;
+
+    const nativeSheet = (root: any) => root.findByType('SheetView' as any);
+
+    const mountSheet = async (name: string, onDismiss: () => void) => {
+      const view = render(<TestWrapper />);
+      act(() => {
+        presentGlobalFittedSheet({
+          name,
+          onDismiss,
+          children: <Text>{name} content</Text>,
+        });
+      });
+      await waitFor(() => {
+        expect(view.getByText(`${name} content`)).toBeTruthy();
+      });
+      return view;
+    };
+
+    beforeEach(() => {
+      dismissSheet.mockClear();
+    });
+
+    it('issues the native dismiss command and keeps the sheet until native reports', async () => {
+      const onDismiss = jest.fn();
+      const view = await mountSheet('animated', onDismiss);
+
+      act(() => {
+        dismissGlobalFittedSheet('animated');
+      });
+
+      expect(dismissSheet).toHaveBeenCalledTimes(1);
+      expect(view.getByText('animated content')).toBeTruthy();
+      expect(onDismiss).not.toHaveBeenCalled();
+    });
+
+    it('calls onDismiss once and removes the sheet after native reports dismissed', async () => {
+      const onDismiss = jest.fn();
+      const view = await mountSheet('reported', onDismiss);
+
+      act(() => {
+        dismissGlobalFittedSheet('reported');
+      });
+      act(() => {
+        nativeSheet(view.UNSAFE_root).props.onSheetDismiss();
+      });
+
+      expect(onDismiss).toHaveBeenCalledTimes(1);
+      expect(view.queryByText('reported content')).toBeNull();
+    });
+
+    it('closes a queued sheet promoted during the old onDismiss and keeps the name usable', async () => {
+      const aDismiss = jest.fn(() => dismissGlobalFittedSheet('queued'));
+      const bDismiss = jest.fn();
+      const view = await mountSheet('queued', aDismiss);
+
+      act(() => {
+        dismissGlobalFittedSheet('queued');
+      });
+      act(() => {
+        presentGlobalFittedSheet({
+          name: 'queued',
+          onDismiss: bDismiss,
+          children: <Text>queued B content</Text>,
+        });
+      });
+      act(() => {
+        nativeSheet(view.UNSAFE_root).props.onSheetDismiss();
+      });
+
+      expect(aDismiss).toHaveBeenCalledTimes(1);
+      expect(bDismiss).toHaveBeenCalledTimes(1);
+      expect(view.queryByText('queued B content')).toBeNull();
+
+      act(() => {
+        presentGlobalFittedSheet({
+          name: 'queued',
+          children: <Text>queued C content</Text>,
+        });
+      });
+      await waitFor(() => {
+        expect(view.getByText('queued C content')).toBeTruthy();
+      });
+
+      dismissSheet.mockClear();
+      act(() => {
+        dismissGlobalFittedSheet('queued');
+      });
+
+      expect(dismissSheet).toHaveBeenCalledTimes(1);
+    });
+
+    it('does nothing for an unknown name', async () => {
+      render(<TestWrapper />);
+
+      act(() => {
+        dismissGlobalFittedSheet('unknownName');
+      });
+
+      expect(dismissSheet).not.toHaveBeenCalled();
+    });
+
+    it('calls onDismiss once when dismissed twice', async () => {
+      const onDismiss = jest.fn();
+      const view = await mountSheet('twice', onDismiss);
+      const native = nativeSheet(view.UNSAFE_root);
+
+      act(() => {
+        dismissGlobalFittedSheet('twice');
+        dismissGlobalFittedSheet('twice');
+      });
+      act(() => {
+        native.props.onSheetDismiss();
+      });
+      act(() => {
+        dismissGlobalFittedSheet('twice');
+      });
+
+      expect(onDismiss).toHaveBeenCalledTimes(1);
+    });
+
+    it('presents the same name again after it was dismissed', async () => {
+      const first = jest.fn();
+      const second = jest.fn();
+      const view = await mountSheet('again', first);
+
+      act(() => {
+        dismissGlobalFittedSheet('again');
+      });
+      act(() => {
+        nativeSheet(view.UNSAFE_root).props.onSheetDismiss();
+      });
+      expect(view.queryByText('again content')).toBeNull();
+
+      act(() => {
+        presentGlobalFittedSheet({
+          name: 'again',
+          onDismiss: second,
+          children: <Text>again content</Text>,
+        });
+      });
+      await waitFor(() => {
+        expect(view.getByText('again content')).toBeTruthy();
+      });
+      act(() => {
+        dismissGlobalFittedSheet('again');
+      });
+      act(() => {
+        nativeSheet(view.UNSAFE_root).props.onSheetDismiss();
+      });
+
+      expect(first).toHaveBeenCalledTimes(1);
+      expect(second).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows a sheet presented while the same name closes after the old one reports dismissed', async () => {
+      const first = jest.fn();
+      const second = jest.fn();
+      const view = await mountSheet('reopen', first);
+
+      act(() => {
+        dismissGlobalFittedSheet('reopen');
+        presentGlobalFittedSheet({
+          name: 'reopen',
+          onDismiss: second,
+          children: <Text>reopen new content</Text>,
+        });
+      });
+      expect(view.queryByText('reopen new content')).toBeNull();
+
+      act(() => {
+        nativeSheet(view.UNSAFE_root).props.onSheetDismiss();
+      });
+
+      expect(first).toHaveBeenCalledTimes(1);
+      expect(second).not.toHaveBeenCalled();
+      expect(view.getByText('reopen new content')).toBeTruthy();
+      expect(view.queryByText('reopen content')).toBeNull();
+    });
+
+    it('calls the new onDismiss once when the reopened sheet is dismissed', async () => {
+      const first = jest.fn();
+      const second = jest.fn();
+      const view = await mountSheet('reopen2', first);
+
+      act(() => {
+        dismissGlobalFittedSheet('reopen2');
+        presentGlobalFittedSheet({
+          name: 'reopen2',
+          onDismiss: second,
+          children: <Text>reopen2 new content</Text>,
+        });
+      });
+      act(() => {
+        nativeSheet(view.UNSAFE_root).props.onSheetDismiss();
+      });
+      act(() => {
+        dismissGlobalFittedSheet('reopen2');
+      });
+      act(() => {
+        nativeSheet(view.UNSAFE_root).props.onSheetDismiss();
+      });
+
+      expect(first).toHaveBeenCalledTimes(1);
+      expect(second).toHaveBeenCalledTimes(1);
+      expect(view.queryByText('reopen2 new content')).toBeNull();
+    });
+
+    it('replaces a queued present with the latest one and reports the replaced one dismissed', async () => {
+      const queuedFirst = jest.fn();
+      const queuedSecond = jest.fn();
+      const view = await mountSheet('replace', jest.fn());
+
+      act(() => {
+        dismissGlobalFittedSheet('replace');
+        presentGlobalFittedSheet({
+          name: 'replace',
+          onDismiss: queuedFirst,
+          children: <Text>replace first</Text>,
+        });
+        presentGlobalFittedSheet({
+          name: 'replace',
+          children: <Text>replace second</Text>,
+        });
+        presentGlobalFittedSheet({
+          name: 'replace',
+          onDismiss: queuedSecond,
+          children: <Text>replace third</Text>,
+        });
+      });
+      act(() => {
+        nativeSheet(view.UNSAFE_root).props.onSheetDismiss();
+      });
+
+      expect(queuedFirst).toHaveBeenCalledTimes(1);
+      expect(queuedSecond).not.toHaveBeenCalled();
+      expect(view.getByText('replace third')).toBeTruthy();
+      expect(view.queryByText('replace first')).toBeNull();
+    });
+
+    it('drops a queued present when its name is dismissed while closing', async () => {
+      const queued = jest.fn();
+      const view = await mountSheet('cancel', jest.fn());
+
+      act(() => {
+        dismissGlobalFittedSheet('cancel');
+        presentGlobalFittedSheet({
+          name: 'cancel',
+          onDismiss: queued,
+          children: <Text>cancel queued</Text>,
+        });
+        dismissGlobalFittedSheet('cancel');
+        dismissGlobalFittedSheet('cancel');
+      });
+      act(() => {
+        nativeSheet(view.UNSAFE_root).props.onSheetDismiss();
+      });
+
+      expect(queued).toHaveBeenCalledTimes(1);
+      expect(dismissSheet).toHaveBeenCalledTimes(1);
+      expect(view.queryByText('cancel queued')).toBeNull();
+      expect(view.queryByText('cancel content')).toBeNull();
+    });
+
+    it('drops a queued present without onDismiss when its name is dismissed while closing', async () => {
+      const view = await mountSheet('cancel2', jest.fn());
+
+      act(() => {
+        dismissGlobalFittedSheet('cancel2');
+        presentGlobalFittedSheet({
+          name: 'cancel2',
+          children: <Text>cancel2 queued</Text>,
+        });
+        dismissGlobalFittedSheet('cancel2');
+      });
+      act(() => {
+        nativeSheet(view.UNSAFE_root).props.onSheetDismiss();
+      });
+
+      expect(view.queryByText('cancel2 queued')).toBeNull();
+    });
+
+    it('calls onDismiss once when the user swipes the sheet away', async () => {
+      const onDismiss = jest.fn();
+      const view = await mountSheet('swiped', onDismiss);
+
+      act(() => {
+        nativeSheet(view.UNSAFE_root).props.onSheetDismiss();
+      });
+      act(() => {
+        dismissGlobalFittedSheet('swiped');
+      });
+
+      expect(onDismiss).toHaveBeenCalledTimes(1);
+      expect(view.queryByText('swiped content')).toBeNull();
+    });
+
+    it('shows a sheet presented from onDismiss after a swipe', async () => {
+      const second = jest.fn();
+      const view = await mountSheet(
+        'chain',
+        jest.fn(() => {
+          presentGlobalFittedSheet({
+            name: 'chain',
+            onDismiss: second,
+            children: <Text>chain next</Text>,
+          });
+        })
+      );
+
+      act(() => {
+        nativeSheet(view.UNSAFE_root).props.onSheetDismiss();
+      });
+
+      expect(view.getByText('chain next')).toBeTruthy();
+      expect(view.queryByText('chain content')).toBeNull();
+
+      act(() => {
+        nativeSheet(view.UNSAFE_root).props.onSheetDismiss();
+      });
+
+      expect(second).toHaveBeenCalledTimes(1);
+      expect(view.queryByText('chain next')).toBeNull();
+    });
+
+    it('shows a sheet presented from onDismiss after dismissGlobalFittedSheet', async () => {
+      const second = jest.fn();
+      const view = await mountSheet(
+        'chain2',
+        jest.fn(() => {
+          presentGlobalFittedSheet({
+            name: 'chain2',
+            onDismiss: second,
+            children: <Text>chain2 next</Text>,
+          });
+        })
+      );
+
+      act(() => {
+        dismissGlobalFittedSheet('chain2');
+      });
+      act(() => {
+        nativeSheet(view.UNSAFE_root).props.onSheetDismiss();
+      });
+
+      expect(view.getByText('chain2 next')).toBeTruthy();
+
+      act(() => {
+        nativeSheet(view.UNSAFE_root).props.onSheetDismiss();
+      });
+
+      expect(second).toHaveBeenCalledTimes(1);
+    });
+
+    it('presents the same name after a dismiss in the window between swipe and commit', async () => {
+      const view = await mountSheet('stale', jest.fn());
+
+      act(() => {
+        nativeSheet(view.UNSAFE_root).props.onSheetDismiss();
+        dismissGlobalFittedSheet('stale');
+      });
+      expect(view.queryByText('stale content')).toBeNull();
+
+      act(() => {
+        presentGlobalFittedSheet({
+          name: 'stale',
+          children: <Text>stale next</Text>,
+        });
+      });
+
+      expect(view.getByText('stale next')).toBeTruthy();
+    });
+
+    it('calls onDismiss once when dismissed before the sheet is mounted', async () => {
+      const onDismiss = jest.fn();
+      const view = render(<TestWrapper />);
+
+      act(() => {
+        presentGlobalFittedSheet({
+          name: 'early',
+          onDismiss,
+          children: <Text>early content</Text>,
+        });
+        dismissGlobalFittedSheet('early');
+      });
+
+      expect(onDismiss).toHaveBeenCalledTimes(1);
+      expect(view.queryByText('early content')).toBeNull();
     });
   });
 

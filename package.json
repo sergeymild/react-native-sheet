@@ -3,7 +3,7 @@
   "workspaces": [
     "example"
   ],
-  "version": "7.12.6",
+  "version": "7.12.7",
   "description": "Truly native bottom sheet for React Native on iOS and Android: auto height, scrollable content, stacked, inline and centered sheets. No Reanimated, no Gesture Handler.",
   "main": "src/index.tsx",
   "module": "src/index",
